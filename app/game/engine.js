@@ -1,5 +1,5 @@
 // Combat and economy rules. No page code in here: the page listens through Engine.on().
-const LEVEL_CAP=80,MAX_RANK=8;
+const LEVEL_CAP=100,JOURNEY_LVL=80,MAX_RANK=8;
 const RACES={
  human:{name:'Human',line:'Curious, stubborn, quick to learn.',pro:['15% more experience','Starts with 1 extra skill point'],con:['Rests 25% slower'],mods:{xp:.15,rest:-.25}},
  elf:{name:'Elf',line:'Fast hands, light bones.',pro:['Attacks 12% faster','6% chance to dodge'],con:['12% less health'],mods:{haste:.12,dodge:.06,hp:-.12}},
@@ -133,7 +133,7 @@ const PARTY_LVL=[10,30],ALLY={
 const CHAIN_MAX=5;
 // health and damage are shares of the hero's own; pull is the chance to draw an attack
 const MINIONS={imp:{name:'imp',hp:.4,mul:.55,spd:1.7,pull:.15},hound:{name:'gravehound',hp:.75,mul:.7,spd:1.9,pull:.45},wolf:{name:'wolf',hp:.7,mul:.5,spd:1.6,pull:.35}};
-const ZONES=[{id:'fields',name:'Mossgate fields'},{id:'caves',name:'Dripstone caves'},{id:'fen',name:'Sunken Fen'},{id:'grave',name:'Mournhill graveyard'},{id:'pass',name:'Whitefang Pass'},{id:'sands',name:'Sunscorch Ruins'},{id:'gloam',name:'Gloamwood'},{id:'peak',name:'Cinder Peak'}];
+const ZONES=[{id:'fields',name:'Mossgate fields'},{id:'caves',name:'Dripstone caves'},{id:'fen',name:'Sunken Fen'},{id:'grave',name:'Mournhill graveyard'},{id:'pass',name:'Whitefang Pass'},{id:'sands',name:'Sunscorch Ruins'},{id:'gloam',name:'Gloamwood'},{id:'peak',name:'Cinder Peak'},{id:'city',name:'Drowned City'},{id:'sky',name:'Skyreach'}];
 const ITEMS={ // things you sell
  feather:{name:'Speckled feather',val:2},egg:{name:'Fresh egg',val:3},drumstick:{name:'Drumstick',val:5},
  rattail:{name:'Rat tail',val:5},cheese:{name:'Stolen cheese',val:7},ring:{name:'Gnawed ring',val:16},
@@ -174,6 +174,8 @@ const ITEMS={ // things you sell
  dragonscale:{name:'Dragon scale',val:56000,icon:'lscale'},dragonhorn:{name:'Dragon horn',val:72000,icon:'tusk'},dragonegg:{name:'Warm egg',val:150000,icon:'egg'},
  puffcrown:{name:'Old Puffer\'s cap',val:170000,icon:'mushroom',rare:1},thornheart:{name:'The thorn mother\'s heart',val:210000,icon:'blossom',rare:1},nightantler:{name:'Nightcrown\'s antler',val:260000,icon:'antler',rare:1},rotcrown:{name:'Grandfather Rot\'s ring',val:420000,icon:'ring',rare:1},
  bluefire:{name:'Blue flame that never dies',val:450000,icon:'coldflame',rare:1},furnaceheart:{name:'Furnace\'s heart',val:560000,icon:'gland',rare:1},blackmirror:{name:'A piece of the black mirror',val:680000,icon:'gems',rare:1},emberheart:{name:'The Ember Dragon\'s heart',val:1500000,icon:'dragonhead',rare:1},
+ coralshard:{name:'Pink coral',val:21000,icon:'gems'},crabclaw:{name:'Reef crab claw',val:27000,icon:'gems'},bluepearl:{name:'Blue pearl',val:61000,icon:'gems'},sirenscale:{name:'Siren scale',val:33000,icon:'gems'},harpstring:{name:'Little silver harp',val:42000,icon:'gems'},songshell:{name:'Singing shell',val:95000,icon:'gems'},lurelight:{name:'Lure light',val:40000,icon:'gems'},anglertooth:{name:'Angler\'s molar',val:51000,icon:'gems'},blackpearl:{name:'Black pearl',val:114000,icon:'gems'},inksac:{name:'Ink sac',val:98000,icon:'gems'},sucker:{name:'Curled tentacle',val:126000,icon:'gems'},sunkengold:{name:'Sunken gold',val:262000,icon:'gems'},cloudpuff:{name:'Bottled cloud',val:37000,icon:'gems'},sparkcore:{name:'Spark core',val:47000,icon:'gems'},raindrop:{name:'Everlasting raindrop',val:107000,icon:'gems'},griffinfeather:{name:'Griffin feather',val:58000,icon:'gems'},griffintalon:{name:'Golden beak',val:74000,icon:'gems'},skyegg:{name:'Sky egg',val:166000,icon:'gems'},starplate:{name:'Star plate',val:70000,icon:'gems'},starsteel:{name:'Bar of star steel',val:89000,icon:'gems'},moonlace:{name:'Cloth of night',val:200000,icon:'gems'},phoenixash:{name:'Warm ash',val:170000,icon:'gems'},phoenixplume:{name:'Burning plume',val:220000,icon:'gems'},sunstone:{name:'Sunstone',val:460000,icon:'gems'},
+ coralcrown:{name:'Coral crown',val:800000,icon:'crown',rare:1},sirenharp:{name:'Lady Undertow\'s harp',val:980000,icon:'crown',rare:1},deeplantern:{name:'The angler\'s anchor',val:1200000,icon:'crown',rare:1},krakencrown:{name:'The drowned king\'s crown',val:1700000,icon:'crown',rare:1},thunderheart:{name:'Heart of the storm',val:1400000,icon:'crown',rare:1},griffincrest:{name:'The Windmother\'s crest',val:1700000,icon:'crown',rare:1},starblade:{name:'Blade of the first star',val:2100000,icon:'crown',rare:1},phoenixheart:{name:'The dawn\'s heart',val:3000000,icon:'crown',rare:1},
  goldfeather:{name:'Golden tail feather',val:45,icon:'feather',rare:1},ratcrown:{name:'Rat king\'s crown',val:110,icon:'crown',rare:1},splittusk:{name:'Splittusk\'s tusk',val:240,icon:'tusk',rare:1},grandclaw:{name:'Grandmother\'s claw',val:480,icon:'trophy',rare:1}
 };
 const GROUNDS=[
@@ -208,27 +210,35 @@ const GROUNDS=[
  {id:'fireimp',zone:'peak',name:'Ash slope',mob:'Fire imp',lv:[70,72],hp:25500,dmg:124,spd:1.9,pack:[2,3],xp:25000,drops:[['impash',.5],['impwing',.3],['emberjar',.12]],gear:.13,elite:{name:'Smolder',item:'bluefire'},need:40,swipe:.1,text:'Snatches your healing potions. Beat it to get them back.'},
  {id:'magmahound',zone:'peak',name:'Lava river',mob:'Magma hound',lv:[72,75],hp:46000,dmg:146,spd:2.1,pack:[1,2],xp:49000,drops:[['magmaclaw',.5],['slag',.32],['firecore',.14]],gear:.17,elite:{name:'Furnace',item:'furnaceheart'},need:70,scorch:.12,text:'Sets the ground under you on fire for a few seconds.'},
  {id:'golem',zone:'peak',name:'Obsidian cavern',mob:'Obsidian golem',lv:[75,77],hp:58000,dmg:142,spd:2.3,pack:[1,2],xp:66000,drops:[['obsidian',.5],['golemfist',.32],['darkgem',.14]],gear:.17,elite:{name:'The black mirror',item:'blackmirror'},need:60,thorns:.009,text:'Turns part of every blow back on you. Pets, poison and rot are safe to use.'},
- {id:'dragon',zone:'peak',name:'Ember crater',mob:'Ember drake',lv:[78,80],hp:112000,dmg:212,spd:2.3,pack:[1,1],xp:180000,drops:[['dragonscale',.5],['dragonhorn',.36],['dragonegg',.18]],gear:.3,elite:{name:'The Ember Dragon',item:'emberheart'},need:50,dragon:1,soar:1,scorch:.12,slam:2.5,text:'Fights in three stages: claws, then wings and burning ground, then fire. Stun it before the last breath lands.'}
+ {id:'dragon',zone:'peak',name:'Ember crater',mob:'Ember drake',lv:[78,80],hp:112000,dmg:212,spd:2.3,pack:[1,1],xp:180000,drops:[['dragonscale',.5],['dragonhorn',.36],['dragonegg',.18]],gear:.3,elite:{name:'The Ember Dragon',item:'emberheart'},need:50,dragon:1,soar:1,scorch:.12,slam:2.5,text:'Fights in three stages: claws, then wings and burning ground, then fire. Stun it before the last breath lands.'},
+ {id:'crab',zone:'city',name:'Coral gate',mob:'Reef crab',lv:[80,82],hp:41000,dmg:140,spd:2,pack:[2,3],xp:41000,drops:[['coralshard',.5],['crabclaw',.3],['bluepearl',.12]],gear:.13,elite:{name:'The living reef',item:'coralcrown'},need:40,shell:3,text:'Pulls into its shell, where little gets through. A stun cracks it open.'},
+ {id:'siren',zone:'city',name:'Sunken theater',mob:'Siren',lv:[82,85],hp:72000,dmg:164,spd:2.1,pack:[1,2],xp:80000,drops:[['sirenscale',.5],['harpstring',.32],['songshell',.14]],gear:.17,elite:{name:'Lady Undertow',item:'sirenharp'},need:70,sing:2.2,text:'Her song leaves you standing there, dreaming. Stun her before the last note.'},
+ {id:'angler',zone:'city',name:'The deep trench',mob:'Deep angler',lv:[85,87],hp:80000,dmg:162,spd:2.1,pack:[1,2],xp:108000,drops:[['lurelight',.5],['anglertooth',.32],['blackpearl',.14]],gear:.17,elite:{name:'The last light',item:'deeplantern'},need:60,fade:1,ambush:2.4,text:'Vanishes into the dark, then bites far harder. Poison and rot still find it.'},
+ {id:'kraken',zone:'city',name:'Throne of the deep',mob:'Kraken',many:'krakens',lv:[88,90],hp:158000,dmg:240,spd:2.4,pack:[1,1],xp:290000,drops:[['inksac',.5],['sucker',.36],['sunkengold',.18]],gear:.28,elite:{name:'The drowned king',item:'krakencrown'},need:50,gulp:1,ink:5,text:'Grabs whoever stands closest, and its ink makes you miss.'},
+ {id:'sprite',zone:'sky',name:'Falling isles',mob:'Storm sprite',lv:[90,92],hp:66000,dmg:160,spd:1.9,pack:[2,3],xp:66000,drops:[['cloudpuff',.5],['sparkcore',.3],['raindrop',.12]],gear:.13,elite:{name:'Thunderhead',item:'thunderheart'},need:40,avenge:.35,text:'When one bursts, the others drink its lightning and hit harder.'},
+ {id:'griffin',zone:'sky',name:'Golden nests',mob:'Griffin',lv:[92,95],hp:100000,dmg:172,spd:2.1,pack:[1,2],xp:130000,drops:[['griffinfeather',.5],['griffintalon',.32],['skyegg',.14]],gear:.17,elite:{name:'The Windmother',item:'griffincrest'},need:70,soar:1,gore:2,text:'Fights from the air, and every third attack is a dive that hits hard. A stun brings it down.'},
+ {id:'starknight',zone:'sky',name:'Court of stars',mob:'Star knight',lv:[95,97],hp:120000,dmg:186,spd:2.1,pack:[1,2],xp:175000,drops:[['starplate',.5],['starsteel',.32],['moonlace',.14]],gear:.17,elite:{name:'The first star',item:'starblade'},need:60,guard:.1,ramp:.05,text:'Raises a shield of starlight, and fights faster the longer it stands.'},
+ {id:'phoenix',zone:'sky',name:'Temple of dawn',mob:'Phoenix',many:'phoenixes',lv:[98,100],hp:170000,dmg:275,spd:2.3,pack:[1,1],xp:480000,drops:[['phoenixash',.5],['phoenixplume',.36],['sunstone',.18]],gear:.3,elite:{name:'The Dawnbringer',item:'phoenixheart'},need:50,reborn:.45,scorch:.12,text:'Burns the ground, and rises once more from its own ashes in a burst of fire.'}
 ];
 const RAR=[{name:'Common',m:1,col:'#d9c6c4'},{name:'Fine',m:1.28,col:'#7fd6b4'},{name:'Rare',m:1.62,col:'#8dbcff'},{name:'Heroic',m:2.05,col:'#ffb765'}];
 const SLOTS={weapon:'Weapon',head:'Headgear',chest:'Body armor',boots:'Boots',charm:'Charm'};
 const NOUN={
- warrior:{weapon:['Notched sword','Iron sword','Steel broadsword','Tempered greatsword','Dripstone blade','Fensteel blade','Gravebound blade','Frostforged blade','Sunforged blade','Gloamwood blade','Dragonfire greatsword'],head:['Dented helm','Iron helm','Visored helm','Crested helm','Dripstone helm','Fensteel helm','Gravebound helm','Frostforged helm','Sunforged helm','Antlered helm','Obsidian helm'],chest:['Patched mail','Iron breastplate','Steel breastplate','Tempered plate','Dripstone plate','Fensteel plate','Gravebound plate','Frostforged plate','Sunforged plate','Barkplate','Dragonscale plate']},
- archer:{weapon:['Ash bow','Yew bow','Horn bow','Silkstring bow','Fangwood bow','Mirewood bow','Bonewood bow','Icehorn bow','Scorpiontail bow','Dryad bow','Dragonbone bow'],head:['Felt cap','Hunter\'s cap','Ranger\'s cap','Silk-lined cap','Shadow cap','Mire cap','Mourner\'s cap','Wolfhide cap','Desert cowl','Mosswood cowl','Emberfeather cowl'],chest:['Hide vest','Leather jerkin','Studded jerkin','Batskin jerkin','Lizardhide jerkin','Toadskin jerkin','Shroud jerkin','Wolfhide jerkin','Chitin jerkin','Leafweave jerkin','Dragonhide jerkin']},
- mage:{weapon:['Crooked staff','Oak staff','Runed staff','Crystal staff','Ember staff','Wisplight staff','Ghostwood staff','Glacier staff','Djinnfire staff','Heartwood staff','Staff of the caldera'],head:['Limp hat','Pointed hat','Starred hat','Silk hat','Ember hat','Wisplight hat','Ghostly hat','Snowdrift hat','Starlit hat','Glowcap hat','Cinder hat'],chest:['Plain robe','Woven robe','Runed robe','Silk robe','Ember robe','Wisplight robe','Ghostly robe','Snowdrift robe','Starlit robe','Glowcap robe','Cinder robe']},
- warlock:{weapon:['Stained book','Bound grimoire','Whispering tome','Webbed codex','Black codex','Drowned codex','Codex of the dead','Rimebound codex','Codex of sands','Codex of spores','Codex of ash'],head:['Moth-eaten hood','Black hood','Horned hood','Silk hood','Nightwing hood','Mire hood','Gravecaller\'s hood','Harpyfeather hood','Jackal hood','Rotwood hood','Dragonskull hood'],chest:['Ragged vestment','Dusk vestment','Bone vestment','Webbed vestment','Nightwing vestment','Mire vestment','Gravecaller\'s vestment','Harpyfeather vestment','Mummycloth vestment','Rotwood vestment','Ashen vestment']},
- thief:{weapon:['Chipped daggers','Iron daggers','Steel daggers','Fang daggers','Gemmed daggers','Mire daggers','Bone daggers','Icicle daggers','Stinger daggers','Thorn daggers','Obsidian daggers'],head:['Frayed mask','Cloth mask','Leather mask','Silk mask','Shadow mask','Toadskin mask','Skull mask','Wolfhide mask','Desert veil','Moonlit mask','Smoke mask'],chest:['Patched vest','Leather vest','Padded vest','Batskin vest','Lizardhide vest','Toadskin vest','Shroud vest','Wolfhide vest','Chitin vest','Shadowhide vest','Dragonhide vest']},
- hunter:{weapon:['Old crossbow','Oak crossbow','Steel crossbow','Silkstring crossbow','Dripstone crossbow','Mirewood crossbow','Bonewood crossbow','Icehorn crossbow','Scorpiontail crossbow','Thornwood crossbow','Dragonbone crossbow'],head:['Floppy hat','Felt hat','Trapper\'s hat','Batskin hat','Lizardhide hat','Toadskin hat','Mourner\'s hat','Wolfhide hat','Dune hat','Stag-horn hat','Emberfeather hat'],chest:['Worn coat','Wool coat','Trapper\'s coat','Silk-lined coat','Lizardhide coat','Trollhide coat','Mourner\'s coat','Yetifur coat','Wormhide coat','Shadowhide coat','Dragonhide coat']},
- cleric:{weapon:['Tarnished mace','Iron mace','Sunburst mace','Silver mace','Dripstone mace','Fensteel mace','Mace of last rites','Northlight mace','Sunfire mace','Moonbeam mace','Mace of the first flame'],head:['Plain circlet','Copper circlet','Sunburst circlet','Silver circlet','Crystal circlet','Mirelight circlet','Mourner\'s circlet','Northlight circlet','Sunfire circlet','Moonbeam circlet','Emberlight circlet'],chest:['Plain vestment','Linen vestment','Sunburst vestment','Silk vestment','Crystal vestment','Mirelight vestment','Mourner\'s vestment','Northlight vestment','Sunfire vestment','Moonbeam vestment','Emberlight vestment']},
- bard:{weapon:['Cracked lute','Oak lute','Maple lute','Silkstring lute','Dripstone lute','Mirewood lute','Bonewood lute','Icehorn lute','Palace lute','Dryad lute','Dragonsong lute'],head:['Flat hat','Plumed hat','Velvet hat','Silk hat','Gemmed hat','Toadskin hat','Funeral hat','Stormfeather hat','Turbaned hat','Mushroom cap','Emberfeather hat'],chest:['Patched doublet','Wool doublet','Velvet doublet','Silk doublet','Lizardhide doublet','Toadskin doublet','Funeral doublet','Yetifur doublet','Palace doublet','Leafweave doublet','Dragonsilk doublet']},
- monk:{weapon:['Frayed wraps','Linen wraps','Studded wraps','Batskin wraps','Gemstone knuckles','Trollhide wraps','Bone knuckles','Glacier knuckles','Sunstone knuckles','Ironbark knuckles','Dragonclaw knuckles'],head:['Frayed headband','Cotton headband','Studded headband','Silk headband','Gemmed headband','Toadskin headband','Mourner\'s headband','Wolfhide headband','Desert headband','Vine headband','Emberlight headband'],chest:['Worn gi','Cotton gi','Padded gi','Silk gi','Lizardhide gi','Toadskin gi','Shroud gi','Snowdrift gi','Palace gi','Leafweave gi','Dragonsilk gi']},
- any:{boots:['Worn boots','Sturdy boots','Trail boots','Batskin boots','Lizardhide boots','Toadskin boots','Gravewalker boots','Snowstep boots','Dunestrider boots','Mossfoot boots','Cinderwalker boots'],charm:['Bent charm','Copper charm','Jade charm','Glowcap charm','Gemstone charm','Toadstone charm','Locket charm','Heart-ice charm','Scarab charm','Amber leaf charm','Dragon-eye charm']}};
+ warrior:{weapon:['Notched sword','Iron sword','Steel broadsword','Tempered greatsword','Dripstone blade','Fensteel blade','Gravebound blade','Frostforged blade','Sunforged blade','Gloamwood blade','Dragonfire greatsword','Tidecleaver','Starforged blade'],head:['Dented helm','Iron helm','Visored helm','Crested helm','Dripstone helm','Fensteel helm','Gravebound helm','Frostforged helm','Sunforged helm','Antlered helm','Obsidian helm','Coral helm','Griffin helm'],chest:['Patched mail','Iron breastplate','Steel breastplate','Tempered plate','Dripstone plate','Fensteel plate','Gravebound plate','Frostforged plate','Sunforged plate','Barkplate','Dragonscale plate','Pearlshell plate','Starforged plate']},
+ archer:{weapon:['Ash bow','Yew bow','Horn bow','Silkstring bow','Fangwood bow','Mirewood bow','Bonewood bow','Icehorn bow','Scorpiontail bow','Dryad bow','Dragonbone bow','Kelpstring bow','Griffinwing bow'],head:['Felt cap','Hunter\'s cap','Ranger\'s cap','Silk-lined cap','Shadow cap','Mire cap','Mourner\'s cap','Wolfhide cap','Desert cowl','Mosswood cowl','Emberfeather cowl','Finned cowl','Skyfeather cowl'],chest:['Hide vest','Leather jerkin','Studded jerkin','Batskin jerkin','Lizardhide jerkin','Toadskin jerkin','Shroud jerkin','Wolfhide jerkin','Chitin jerkin','Leafweave jerkin','Dragonhide jerkin','Sirenscale jerkin','Cloudhide jerkin']},
+ mage:{weapon:['Crooked staff','Oak staff','Runed staff','Crystal staff','Ember staff','Wisplight staff','Ghostwood staff','Glacier staff','Djinnfire staff','Heartwood staff','Staff of the caldera','Tidecaller staff','Staff of the high sun'],head:['Limp hat','Pointed hat','Starred hat','Silk hat','Ember hat','Wisplight hat','Ghostly hat','Snowdrift hat','Starlit hat','Glowcap hat','Cinder hat','Pearl-trimmed hat','Constellation hat'],chest:['Plain robe','Woven robe','Runed robe','Silk robe','Ember robe','Wisplight robe','Ghostly robe','Snowdrift robe','Starlit robe','Glowcap robe','Cinder robe','Deepwater robe','Constellation robe']},
+ warlock:{weapon:['Stained book','Bound grimoire','Whispering tome','Webbed codex','Black codex','Drowned codex','Codex of the dead','Rimebound codex','Codex of sands','Codex of spores','Codex of ash','Codex of the deep','Codex of falling stars'],head:['Moth-eaten hood','Black hood','Horned hood','Silk hood','Nightwing hood','Mire hood','Gravecaller\'s hood','Harpyfeather hood','Jackal hood','Rotwood hood','Dragonskull hood','Anglerlight hood','Eclipse hood'],chest:['Ragged vestment','Dusk vestment','Bone vestment','Webbed vestment','Nightwing vestment','Mire vestment','Gravecaller\'s vestment','Harpyfeather vestment','Mummycloth vestment','Rotwood vestment','Ashen vestment','Krakenskin vestment','Eclipse vestment']},
+ thief:{weapon:['Chipped daggers','Iron daggers','Steel daggers','Fang daggers','Gemmed daggers','Mire daggers','Bone daggers','Icicle daggers','Stinger daggers','Thorn daggers','Obsidian daggers','Krakenbeak daggers','Lightning daggers'],head:['Frayed mask','Cloth mask','Leather mask','Silk mask','Shadow mask','Toadskin mask','Skull mask','Wolfhide mask','Desert veil','Moonlit mask','Smoke mask','Inkblack mask','Cloud mask'],chest:['Patched vest','Leather vest','Padded vest','Batskin vest','Lizardhide vest','Toadskin vest','Shroud vest','Wolfhide vest','Chitin vest','Shadowhide vest','Dragonhide vest','Eelskin vest','Stormsilk vest']},
+ hunter:{weapon:['Old crossbow','Oak crossbow','Steel crossbow','Silkstring crossbow','Dripstone crossbow','Mirewood crossbow','Bonewood crossbow','Icehorn crossbow','Scorpiontail crossbow','Thornwood crossbow','Dragonbone crossbow','Anchorchain crossbow','Thunder crossbow'],head:['Floppy hat','Felt hat','Trapper\'s hat','Batskin hat','Lizardhide hat','Toadskin hat','Mourner\'s hat','Wolfhide hat','Dune hat','Stag-horn hat','Emberfeather hat','Tidefarer\'s hat','Griffinplume hat'],chest:['Worn coat','Wool coat','Trapper\'s coat','Silk-lined coat','Lizardhide coat','Trollhide coat','Mourner\'s coat','Yetifur coat','Wormhide coat','Shadowhide coat','Dragonhide coat','Sharkhide coat','Griffinhide coat']},
+ cleric:{weapon:['Tarnished mace','Iron mace','Sunburst mace','Silver mace','Dripstone mace','Fensteel mace','Mace of last rites','Northlight mace','Sunfire mace','Moonbeam mace','Mace of the first flame','Pearl mace','Mace of the high sun'],head:['Plain circlet','Copper circlet','Sunburst circlet','Silver circlet','Crystal circlet','Mirelight circlet','Mourner\'s circlet','Northlight circlet','Sunfire circlet','Moonbeam circlet','Emberlight circlet','Pearl circlet','Phoenix circlet'],chest:['Plain vestment','Linen vestment','Sunburst vestment','Silk vestment','Crystal vestment','Mirelight vestment','Mourner\'s vestment','Northlight vestment','Sunfire vestment','Moonbeam vestment','Emberlight vestment','Tidelight vestment','Phoenix vestment']},
+ bard:{weapon:['Cracked lute','Oak lute','Maple lute','Silkstring lute','Dripstone lute','Mirewood lute','Bonewood lute','Icehorn lute','Palace lute','Dryad lute','Dragonsong lute','Siren\'s lute','Skysong lute'],head:['Flat hat','Plumed hat','Velvet hat','Silk hat','Gemmed hat','Toadskin hat','Funeral hat','Stormfeather hat','Turbaned hat','Mushroom cap','Emberfeather hat','Seashell hat','Skyfeather hat'],chest:['Patched doublet','Wool doublet','Velvet doublet','Silk doublet','Lizardhide doublet','Toadskin doublet','Funeral doublet','Yetifur doublet','Palace doublet','Leafweave doublet','Dragonsilk doublet','Pearl-button doublet','Starsilk doublet']},
+ monk:{weapon:['Frayed wraps','Linen wraps','Studded wraps','Batskin wraps','Gemstone knuckles','Trollhide wraps','Bone knuckles','Glacier knuckles','Sunstone knuckles','Ironbark knuckles','Dragonclaw knuckles','Crabshell knuckles','Skybreaker knuckles'],head:['Frayed headband','Cotton headband','Studded headband','Silk headband','Gemmed headband','Toadskin headband','Mourner\'s headband','Wolfhide headband','Desert headband','Vine headband','Emberlight headband','Tidal headband','Zephyr headband'],chest:['Worn gi','Cotton gi','Padded gi','Silk gi','Lizardhide gi','Toadskin gi','Shroud gi','Snowdrift gi','Palace gi','Leafweave gi','Dragonsilk gi','Wavecrest gi','Zephyr gi']},
+ any:{boots:['Worn boots','Sturdy boots','Trail boots','Batskin boots','Lizardhide boots','Toadskin boots','Gravewalker boots','Snowstep boots','Dunestrider boots','Mossfoot boots','Cinderwalker boots','Tidewalker boots','Cloudstep boots'],charm:['Bent charm','Copper charm','Jade charm','Glowcap charm','Gemstone charm','Toadstone charm','Locket charm','Heart-ice charm','Scarab charm','Amber leaf charm','Dragon-eye charm','Black pearl charm','Phoenix charm']}};
 const SUFFIX=[['of the fox','crit',1],['of the ox','hp',4.5],['of the wasp','haste',.8],['of the badger','armor',2.2],['of the owl','regen',1.2]];
 const POTIONS={potion:{name:'Healing potion',cost:12,text:'Drunk on its own when you fall below 35% health. Heals 45%.'},might:{name:'Elixir of might',cost:60,text:'20% more damage for 10 minutes of hunting.'},wisdom:{name:'Elixir of wisdom',cost:60,text:'25% more experience for 10 minutes of hunting.'},clarity:{name:'Elixir of clarity',cost:60,text:'You gain {res} 40% faster for 10 minutes of hunting.'}};
 // saves made before a race was renamed keep working
 const OLD_RACE={['hob'+'bit']:'halfling'},renamed=g=>{if(g&&OLD_RACE[g.race])g.race=OLD_RACE[g.race];return g};
-// 0 is an empty slot, 1 to 11 are the gear tiers that names and looks follow
-const tierOf=l=>l<4?1:l<7?2:l<11?3:l<16?4:l<21?5:l<31?6:l<41?7:l<51?8:l<61?9:l<71?10:11;
+// 0 is an empty slot, 1 to 13 are the gear tiers that names and looks follow
+const tierOf=l=>l<4?1:l<7?2:l<11?3:l<16?4:l<21?5:l<31?6:l<41?7:l<51?8:l<61?9:l<71?10:l<81?11:l<91?12:13;
 // Gear sets: pieces from bosses, the tower and daily quests. Two or four worn together add the bonuses in m.
 const SETS={
  ember:{name:'Emberheart',col:'#ff9a5a',two:{dmg:.08},four:{dmg:.06,critdmg:.25},t2:'8% more damage',t4:'6% more damage and 25% stronger critical hits'},
@@ -237,7 +247,7 @@ const SETS={
  moon:{name:'Moonwell',col:'#c0a8ff',two:{regen:.12},four:{heal:.2,leech:.03},t2:'12% more {res}',t4:'20% stronger healing, and 3% of your damage heals you'},
  luck:{name:'Lucky clover',col:'#7fd6b4',two:{loot:.15},four:{sell:.15,xp:.1},t2:'15% more loot',t4:'15% better prices and 10% more experience'}};
 // ---------- crafting: every monster's parts make one kind of gear, and every region belongs to a gear set ----------
-const CRAFT={fields:['luck','charm'],caves:['stone','head'],fen:['moon','charm'],grave:['ember','head'],pass:['storm','charm'],sands:['luck','head'],gloam:['moon','head'],peak:['ember','charm']};
+const CRAFT={fields:['luck','charm'],caves:['stone','head'],fen:['moon','charm'],grave:['ember','head'],pass:['storm','charm'],sands:['luck','head'],gloam:['moon','head'],peak:['ember','charm'],city:['stone','charm'],sky:['storm','head']};
 // Village upgrades are shared by every hero.
 const VILLAGE={
  inn:{name:'Inn',max:8,text:n=>`Heroes hunt for up to ${8+n} hours while you are away`,icon:'town'},
@@ -252,16 +262,33 @@ const GUARDIANS=[
  {id:'gatekeeper',tower:1,name:'Lower halls',mob:'The Gatekeeper',many:'Gatekeepers',lv:[80,80],spd:2.4,slam:2.2,guard:.08,drops:[],elite:{name:'The Gatekeeper'},text:'Raises a stone shield and winds up a crushing blow. A stun stops the blow.'},
  {id:'prism',tower:1,name:'Crystal floors',mob:'The Prism Warden',many:'Prism Wardens',lv:[80,80],spd:2.1,mirage:1,chill:.05,drops:[],elite:{name:'The Prism Warden'},text:'Splits into three as it weakens. Two are only light. Its touch chills you.'},
  {id:'tyrant',tower:1,name:'Open summit',mob:'The Storm Tyrant',many:'Storm Tyrants',lv:[80,80],spd:2.2,slam:2,knock:1.2,enrage:1,drops:[],elite:{name:'The Storm Tyrant'},text:'His hammer knocks you flat, and he attacks faster when badly hurt.'}];
+// ---------- weekly giants: one at a time, a new one every Monday ----------
+const GIANT_LVL=20,GIANTS=[
+ {id:'titan',name:'Green valley',mob:'The Sleeping Titan',spd:2.6,slam:2,regrow:.0006,text:'Slow, enormous and always healing. A stun stops his crushing blow.'},
+ {id:'hydra',name:'Frozen lake',mob:'The Three-Headed Frost',spd:1.7,chill:.05,text:'Three heads, three bites. The cold slows your attacks.'},
+ {id:'colossus',name:'Old foundry',mob:'The Clockwork Colossus',spd:2.4,guard:.05,enrage:1,text:'Shields itself with steam, and runs hot when badly damaged.'},
+ {id:'moth',name:'Moonlit glade',mob:'The Moth Queen',spd:2,soar:1,sap:6,text:'Takes to the air, and her dust drains your {res}.'},
+ {id:'leviathan',name:'Wreckers\' beach',mob:'The Bone Leviathan',spd:2.2,fade:1,wither:5,undead:1,text:'Fades into ghost fire, and its curse halves your healing.'},
+ {id:'scarecrow',name:'Harvest field',mob:'The Harvest King',spd:2.2,ramp:.012,scorch:.06,text:'Attacks faster and faster, and sets the wheat on fire.'}].map(g=>({...g,giant:1,many:g.mob,lv:[80,80],pack:[1,1],drops:[],gear:0,elite:{name:g.mob}}));
+// ---------- pets: hatched from eggs, shared by every hero, one at a hero's side. Copies make the bonus grow. ----------
+const EGGS=[{name:'Speckled egg',warm:150},{name:'Leaf egg',warm:300},{name:'Silver egg',warm:600},{name:'Golden egg',warm:1000}],PET_MAX=5;
+const PETS={
+ fox:{name:'Fox cub',egg:0,mods:{loot:.06},text:x=>`${x(.06)} more loot`},chick:{name:'Brave chick',egg:0,mods:{xp:.05},text:x=>`${x(.05)} more experience`},frog:{name:'Frog prince',egg:0,mods:{sell:.08},text:x=>`${x(.08)} better prices when you sell`},hedgehog:{name:'Hedgehog',egg:0,mods:{armor:.08},text:x=>`${x(.08)} more armor`},
+ owl:{name:'Owlet',egg:1,mods:{xp:.08},text:x=>`${x(.08)} more experience`},cat:{name:'Kitten',egg:1,mods:{dodge:.03},text:x=>`${x(.03)} chance to dodge`},penguin:{name:'Penguin',egg:1,mods:{regen:.1},text:x=>`${x(.1)} more {res}`},mushling:{name:'Mushling',egg:1,mods:{hp:.06},text:x=>`${x(.06)} more health`},
+ pebble:{name:'Pebble',egg:2,mods:{guard:.05},text:x=>`Take ${x(.05)} less damage`},ghostling:{name:'Ghostling',egg:2,mods:{crit:.04},text:x=>`${x(.04)} more critical chance`},
+ dragonet:{name:'Dragonet',egg:3,mods:{dmg:.07},text:x=>`${x(.07)} more damage`},starling:{name:'Star spirit',egg:3,mods:{dmg:.03,xp:.06,loot:.06},text:x=>`${x(.03)} more damage, ${x(.06)} more experience and ${x(.06)} more loot`}};
+const petMul=n=>1+.25*(Math.min(PET_MAX,Math.max(1,n))-1);
 const TOWER_OPEN=30,TOWER_PACKS=3,STAR_MAX=10,MASTER=200;
 const ELITE_ODDS=.03,BAG_START=12,BAG_MAX=32,OFFLINE_CAP=8*3600,GEAR_TOP=100;
 
 // What each achievement counts, how much is needed and what it pays. V is the village, shared by every hero.
 const sumOf=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
 const ACHIEVEMENTS=[
+ {id:'l100',name:'Beyond the clouds',text:'Reach level 100',n:100,get:V=>V.lvl,gold:3e6},{id:'g1',name:'Bigger they are',text:'Beat a weekly giant',n:1,get:V=>sumOf(V.giants),gold:2e3},{id:'g6',name:'Harder they fall',text:'Beat all six giants',n:6,get:V=>Object.keys(V.giants||{}).length,gold:1e6},{id:'p1',name:'It followed me home',text:'Hatch a pet',n:1,get:V=>sumOf(V.pets),gold:500},{id:'p12',name:'Full house',text:'Hatch every kind of pet',n:12,get:V=>Object.keys(V.pets||{}).length,gold:1e6},
  {id:'l10',name:'Finding your feet',text:'Reach level 10',n:10,get:V=>V.lvl,gold:300},{id:'l25',name:'Seasoned',text:'Reach level 25',n:25,get:V=>V.lvl,gold:3000},{id:'l50',name:'Renowned',text:'Reach level 50',n:50,get:V=>V.lvl,gold:4e4},{id:'l80',name:'Living legend',text:'Reach level 80',n:80,get:V=>V.lvl,gold:5e5},
  {id:'k100',name:'Pest control',text:'Beat 100 monsters',n:100,get:V=>sumOf(V.book),gold:150},{id:'k1k',name:'Monster hunter',text:'Beat 1,000 monsters',n:1000,get:V=>sumOf(V.book),gold:3000},{id:'k10k',name:'Scourge of the wilds',text:'Beat 10,000 monsters',n:10000,get:V=>sumOf(V.book),gold:3e5},
  {id:'b1',name:'Giant slayer',text:'Beat a boss',n:1,get:V=>sumOf(V.boss),gold:200},{id:'b25',name:'Boss hunter',text:'Beat 25 bosses',n:25,get:V=>sumOf(V.boss),gold:1e4},{id:'b100',name:'Nobody bosses you',text:'Beat 100 bosses',n:100,get:V=>sumOf(V.boss),gold:2e5},
- {id:'every',name:'One of each',text:'Beat every kind of monster',n:32,get:V=>GROUNDS.filter(g=>V.book[g.id]).length,gold:4e5},{id:'m5',name:'Expert',text:'Master 5 monsters',n:5,get:V=>GROUNDS.filter(g=>V.book[g.id]>=MASTER).length,gold:2e4},{id:'dragon',name:'Dragon slayer',text:'Beat the Ember Dragon',n:1,get:V=>V.boss.dragon||0,gold:1e6},
+ {id:'every',name:'One of each',text:'Beat every kind of monster',n:40,get:V=>GROUNDS.filter(g=>V.book[g.id]).length,gold:4e5},{id:'m5',name:'Expert',text:'Master 5 monsters',n:5,get:V=>GROUNDS.filter(g=>V.book[g.id]>=MASTER).length,gold:2e4},{id:'dragon',name:'Dragon slayer',text:'Beat the Ember Dragon',n:1,get:V=>V.boss.dragon||0,gold:1e6},{id:'phx',name:'Dusk to dawn',text:'Beat the Dawnbringer',n:1,get:V=>V.boss.phoenix||0,gold:3e6},
  {id:'t10',name:'First landing',text:'Reach floor 10 of the endless tower',n:10,get:V=>V.tower,gold:1e4},{id:'t30',name:'Head for heights',text:'Reach floor 30 of the endless tower',n:30,get:V=>V.tower,gold:1e5},{id:'t60',name:'Above the clouds',text:'Reach floor 60 of the endless tower',n:60,get:V=>V.tower,gold:1e6},{id:'t100',name:'Top of the world',text:'Reach floor 100 of the endless tower',n:100,get:V=>V.tower,gold:1e7},
  {id:'set2',name:'Matching pair',text:'Wear 2 pieces of a gear set',n:2,get:V=>V.set,gold:1000},{id:'set4',name:'Dressed for it',text:'Wear 4 pieces of a gear set',n:4,get:V=>V.set,gold:5e4},{id:'mk1',name:'Made to measure',text:'Make a piece of gear from monster parts',n:1,get:V=>V.made||0,gold:500},{id:'mk25',name:'Master crafter',text:'Make 25 pieces of gear from monster parts',n:25,get:V=>V.made||0,gold:2e5},{id:'pt',name:'Better together',text:'Hunt with a party of three',n:3,get:V=>V.party||0,gold:2e4},{id:'sharp',name:'Sharp all over',text:'Wear 5 pieces sharpened to +5',n:5,get:V=>V.sharp,gold:2e4},
  {id:'d1',name:'Good day\'s work',text:'Finish all three daily quests',n:1,get:V=>V.days,gold:500},{id:'d7',name:'Reliable',text:'Finish all daily quests on 7 days',n:7,get:V=>V.days,gold:2e4},{id:'d30',name:'Pillar of the village',text:'Finish all daily quests on 30 days',n:30,get:V=>V.days,gold:5e5},
@@ -271,14 +298,14 @@ const ACHIEVEMENTS=[
 const Engine=(()=>{
  let G=null,F=null,S=null,muted=false,uid=1;const subs=[];
  // the village: upgrades, monster book and records, kept apart from the heroes
- const blank=()=>({v:1,up:{},book:{},boss:{},ach:{},cls:{},lvl:0,tower:0,set:0,sharp:0,days:0,star:0});let V=blank();
+ const blank=()=>({v:1,up:{},book:{},boss:{},ach:{},cls:{},lvl:0,tower:0,set:0,sharp:0,days:0,star:0,giants:{},pets:{},eggs:{},used:{},nest:0,hatched:0,warm:0});let V=blank();
  const best=(k,n)=>{if(n>(V[k]||0))V[k]=n};
  // two copies of a village are joined by keeping the higher number everywhere
  const joinV=(a,b)=>{const o={...a};for(const k in b)o[k]=typeof b[k]==='object'&&b[k]?joinV(o[k]||{},b[k]):typeof b[k]==='number'?Math.max(+o[k]||0,b[k]):o[k]===undefined?b[k]:o[k];return o};
  const emit=(t,d)=>{if(!muted)for(const f of subs)f(t,d||{})};
  const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[ri(0,a.length-1)];
- const cls=()=>CLASSES[G.cls],ground=id=>!id&&G.place==='tower'&&F&&F.floor?F.floor:GROUNDS.find(g=>g.id===(id||G.ground))||GUARDIANS.find(g=>g.id===id);
- const need=l=>Math.round(60*Math.pow(l,2.45));
+ const cls=()=>CLASSES[G.cls],ground=id=>!id&&G.place==='giant'?GIANTS[G.giant.k]:!id&&G.place==='tower'&&F&&F.floor?F.floor:GROUNDS.find(g=>g.id===(id||G.ground))||GUARDIANS.find(g=>g.id===id)||GIANTS.find(g=>g.id===id);
+ const need=l=>Math.round(60*Math.pow(l,2.45)*(l>=80?1+.12*(l-79):1));
  const alive=()=>F.foes.filter(f=>f.hp>0);
  const known=()=>cls().abil.filter(a=>a.lvl<=G.lvl);
  const rank=id=>G.ranks[id]||0;
@@ -326,7 +353,7 @@ const Engine=(()=>{
   const add=(o,n=1)=>{for(const k in o)m[k]+=o[k]*n};
   add(RACES[G.race].mods);for(const p of c.pass)add(p.mods,rank(p.id));if(path())add(path().mods);if(!solo)for(const a of allies)if(a.perk)add(a.perk);
   for(const k in VILLAGE)if(VILLAGE[k].mod)m[VILLAGE[k].mod]+=VILLAGE[k].per*(V.up[k]||0);
-  const st=Math.min(STAR_MAX,G.star||0);m.dmg+=.05*st;m.hp+=.05*st;m.xp+=.2*st;
+  {const t=Object.keys(V.giants||{}).length*.02;m.dmg+=t;m.hp+=t}if(PETS[G.pet]&&V.pets[G.pet])add(PETS[G.pet].mods,petMul(V.pets[G.pet]));const st=Math.min(STAR_MAX,G.star||0);m.dmg+=.05*st;m.hp+=.05*st;m.xp+=.2*st;
   const n={};for(const i of Object.values(G.gear))if(i&&i.set&&SETS[i.set])n[i.set]=(n[i.set]||0)+1;for(const k in n){if(n[k]>1)add(SETS[k].two);if(n[k]>3)add(SETS[k].four);best('set',n[k])}
   best('sharp',Object.values(G.gear).filter(i=>i&&i.plus>=5).length);best('lvl',G.lvl);best('star',G.star||0);if(!(V.cls[G.cls]>=G.lvl))V.cls[G.cls]=G.lvl;
   const eq=k=>Object.values(G.gear).reduce((s,i)=>s+stat(i,k),0),l=G.lvl-1;
@@ -348,7 +375,7 @@ const Engine=(()=>{
 
  // ---------- setup ----------
  function create(o){party=[];allies=[];
-  G={v:1,id:Math.random().toString(36).slice(2,10),name:o.name,race:o.race,cls:o.cls,lvl:1,xp:0,gold:15,hp:1,res:o.cls==='warrior'?0:100,points:o.race==='human'?1:0,ranks:{},gear:{},bag:[],mats:{},pots:{potion:3,might:0,wisdom:0,clarity:0},elix:{might:0,wisdom:0,clarity:0},path:'',party:[],keep:[],
+  G={v:1,id:Math.random().toString(36).slice(2,10),name:o.name,race:o.race,cls:o.cls,lvl:1,xp:0,gold:15,hp:1,res:o.cls==='warrior'?0:100,points:o.race==='human'?1:0,ranks:{},gear:{},bag:[],mats:{},pots:{potion:3,might:0,wisdom:0,clarity:0},elix:{might:0,wisdom:0,clarity:0},path:'',party:[],keep:[],pet:'',giant:null,
    bagMax:BAG_START,mule:false,kills:Object.fromEntries(GROUNDS.map(g=>[g.id,0])),elites:{},ground:'chicken',place:'town',auto:{},autoAll:true,autoPot:true,stock:null,restock:0,played:0,falls:0,speed:1,star:0,past:{},tower:{best:0,at:0},day:null,pets:{},savedAt:Date.now()};
   G.gear.weapon=gear(1,0,'weapon');for(const a of cls().abil)G.auto[a.id]=true;
   learn();boot();G.hp=S.maxhp;return G;
@@ -359,7 +386,7 @@ const Engine=(()=>{
   for(const o of[G.pots,G.elix])o.clarity=o.clarity||0;
   for(const x of GROUNDS)G.kills[x.id]=G.kills[x.id]||0; // heroes saved before an area existed
   for(const a of cls().abil)if(G.auto[a.id]===undefined)G.auto[a.id]=true;
-  G.star=G.star||0;G.past=G.past||{};G.tower=G.tower||{best:0,at:0};G.pets=G.pets||{};G.path=G.path||'';G.party=G.party||[];G.keep=G.keep||[];if(G.place==='tower'&&!G.tower.at)G.place='wild';
+  G.star=G.star||0;G.past=G.past||{};G.tower=G.tower||{best:0,at:0};G.pets=G.pets||{};G.path=G.path||'';G.party=G.party||[];G.keep=G.keep||[];G.pet=G.pet||'';if(G.place==='giant')G.place='wild';if(G.place==='tower'&&!G.tower.at)G.place='wild';
   learn();boot();return G}
 
  // ---------- the party ----------
@@ -401,10 +428,10 @@ const Engine=(()=>{
   if(f.hp<=0)return 0;if(f.down>0){emit('miss',{f});return 0}
   if(f.fake){emit('hit',{f,a:Math.max(1,(o.ally||S).power*mul*rnd(.9,1.1)),by:o.by,dot:o.dot,ally:o.ally});if(++f.pops>1){f.hp=0;f.dead=true;emit('poof',{f})}return 0}
   if(F.fresh&&!o.dot&&!o.ally){F.fresh=false;if(S.opener){mul*=1+S.opener;emit('opener',{f})}}
-  if(o.holy&&UNDEAD.includes(f.kind))mul*=1.5;
+  if(o.holy&&(UNDEAD.includes(f.kind)||f.kind==='leviathan'))mul*=1.5;
   const al=o.ally;let a=al?al.power*mul*rnd(.92,1.08):S.power*mul*boost()*(o.manual?1.2:1)*rnd(.92,1.08);const cc=al?al.crit:S.critv+((buff('eagle')?.25+.05*rank('eagle'):0)+(buff('anthem')?.12+.02*rank('anthem'):0)),crit=!o.dot&&(!al&&buff('deathmark')||Math.random()<cc);
   if((V.book[f.kind]||0)>=MASTER)a*=1.05;if(crit)a*=al?al.critm:S.critm*(buff('deathmark')?1+.03*rank('deathmark'):1);const kl=al?CLASSES[al.cls]:cls();if(kl.school==='phys')a*=1-reduce(f.arm,G.lvl);
-  if(f.faded>0&&!(o.dot&&!MINIONS[o.by]))a*=.25;
+  if(f.faded>0&&!(o.dot&&!MINIONS[o.by]))a*=.25;if(f.shut>0)a*=.25;if(F.inked>0&&!al&&!o.dot&&Math.random()<.35){emit('miss',{f,ink:1});return 0}
   if(f.up>0&&!o.dot&&kl.range==='melee')a*=.4;
   if(f.bark>0){a*=1-ground(f.kind).bark*f.bark;if(crit||(o.dot&&!MINIONS[o.by])||['firebolt','meteor','blast','breath','imp'].includes(o.by)){f.bark--;emit('strip',{f})}}
   a=Math.max(1,a);const full=a;if(f.guard>0){const q=Math.min(f.guard,o.dot&&!MINIONS[o.by]?a*.3:a);f.guard-=q;a-=q;if(f.guard<=0)emit('guardbreak',{f})}
@@ -433,6 +460,9 @@ const Engine=(()=>{
  function slay(f){
   const g=ground(f.kind);
   if(g.rise&&!f.rose&&!f.elite&&Math.random()<g.rise){f.rose=true;f.hp=f.max*.4;f.dots={};f.stun=Math.max(f.stun,1);emit('again',{f});return}
+  if(g.reborn&&!f.rose){f.rose=true;f.hp=f.max*g.reborn;f.dots={};f.up=0;emit('reborn',{f});scald(f,f.dmg*1.4*(1-reduce(S.armorv,f.lvl)));return}
+  if(g.avenge)for(const x of F.foes)if(x!==f&&x.hp>0){x.rage=(x.rage||0)+1;x.dmg*=1+g.avenge;emit('avenge',{f:x})}
+  if(f.giant){felled(f);return}
   f.hp=0;f.dead=true;for(const x of F.foes)if(x.fake&&x.hp>0){x.hp=0;x.dead=true;emit('poof',{f:x})}
   const up=G.place==='tower';if(!f.small){if(up)G.past[f.kind]=(G.past[f.kind]||0)+1;else G.kills[f.kind]++;V.book[f.kind]=(V.book[f.kind]||0)+1;if(V.book[f.kind]===MASTER)emit('master',{g});tally('kills',1);quest('kill',f.kind)}
   if(S.killheal)mend(S.killheal*S.maxhp);if(S.killres)gain(S.killres);
@@ -446,18 +476,18 @@ const Engine=(()=>{
   if(f.loot){G.pots.potion+=f.loot;emit('returned',{f,n:f.loot});f.loot=0}
   if(g.spore)F.spores.push({t:.7,a:f.dmg*g.spore,f});
   if(!f.small&&!up)for(const[id,p]of g.drops)if(Math.random()<p*luck*(f.elite?2:1))mat(id);
-  if(f.elite){G.elites[f.kind]=(G.elites[f.kind]||0)+1;V.boss[f.kind]=(V.boss[f.kind]||0)+1;quest('boss');if(g.elite.item)mat(g.elite.item);found(gear(Math.min(GEAR_TOP,f.lvl+1),Math.max(up?2:1,rollRar(1)),0,up||Math.random()<.35));emit('elite',{f,g})}
+  if(f.elite){G.elites[f.kind]=(G.elites[f.kind]||0)+1;V.boss[f.kind]=(V.boss[f.kind]||0)+1;quest('boss');if(g.elite.item)mat(g.elite.item);found(gear(Math.min(GEAR_TOP,f.lvl+1),Math.max(up?2:1,rollRar(1)),0,up||Math.random()<.35));emit('elite',{f,g});if(G.lvl>=8&&Math.random()<.12)egg()}
   else if(!f.small&&Math.random()<(up?.12:g.gear)*luck)found(gear(Math.min(GEAR_TOP,f.lvl),rollRar(S.loot*.3)));
   const n=GROUNDS[GROUNDS.indexOf(g)+1];if(n&&!up&&!f.small&&G.kills[f.kind]===n.need)emit('unlock',{g:n});
   getXp(x);if(G.lvl!==F.pl){F.pl=G.lvl;if(allies.length)F.regroup=true}
   if(g.split&&!f.small){const kids=[0,1].map(i=>({...f,id:uid++,name:'Little slime',max:f.max*.3,hp:f.max*.3,dmg:f.dmg*.36/(f.elite?1.45:1),t:rnd(.7,f.spd),stun:0,slow:0,dots:{},elite:false,dead:false,small:true,n:0,i}));F.foes.push(...kids);emit('split',{f,kids})}
-  if(!alive().length){F.foes=[];F.streak=0;F.poison=null;F.held=0;F.chill=null;F.curse=0;F.burn=null;for(const m of F.minions)m.away=0;for(const a of allies)if(a.hp<=0){a.hp=a.max*.35;emit('allyUp',{a})}if(F.regroup){F.regroup=false;muster()}if(F.careful>0)F.careful--;const tired=G.hp<S.maxhp*(F.careful?.88:.6)||allies.some(a=>a.hp<a.max*.3);F.phase=tired?'rest':'seek';F.t=1.3;emit('clear',{tired});if(G.place==='tower')climb()}
+  if(!alive().length){F.foes=[];F.streak=0;F.poison=null;F.held=0;F.chill=null;F.curse=0;F.inked=0;F.burn=null;for(const m of F.minions)m.away=0;for(const a of allies)if(a.hp<=0){a.hp=a.max*.35;emit('allyUp',{a})}if(F.regroup){F.regroup=false;muster()}if(F.careful>0)F.careful--;const tired=G.hp<S.maxhp*(F.careful?.88:.6)||allies.some(a=>a.hp<a.max*.3);F.phase=tired?'rest':'seek';F.t=1.3;emit('clear',{tired});if(G.place==='tower')climb()}
  }
  function mat(id){G.mats[id]=(G.mats[id]||0)+1;tally('items',1);emit('loot',{mat:id})}
  function getXp(x){
   if(G.lvl>=LEVEL_CAP){G.xp=0;return}
   tally('xp',x);G.xp+=x;
-  while(G.lvl<LEVEL_CAP&&G.xp>=need(G.lvl)){G.xp-=need(G.lvl);G.lvl++;G.points++;tally('levels',1);derive();G.hp=S.maxhp;learn();quest('level');emit('level',{lvl:G.lvl});if(G.lvl===LEVEL_CAP&&G.vault)openVault()}
+  while(G.lvl<LEVEL_CAP&&G.xp>=need(G.lvl)){G.xp-=need(G.lvl);G.lvl++;G.points++;tally('levels',1);derive();G.hp=S.maxhp;learn();quest('level');emit('level',{lvl:G.lvl});if(G.lvl===JOURNEY_LVL&&G.vault)openVault()}
   if(G.lvl>=LEVEL_CAP)G.xp=0;
  }
  function hurtMe(f,a){
@@ -474,6 +504,7 @@ const Engine=(()=>{
   if(g.sting&&G.hp>0){const q=F.poison,n=Math.min(5,(q&&q.n||0)+1);F.poison={left:5,tick:q?q.tick:1,a:a*g.sting*n,f,n};emit('poisoned',{n})}
   if(g.wither){if(!(F.curse>0))emit('cursed');F.curse=g.wither}
   if(g.swipe&&G.pots.potion>0&&Math.random()<g.swipe){G.pots.potion--;f.loot=(f.loot||0)+1;emit('swipe',{f})}
+  if(g.ink&&Math.random()<.3){if(!(F.inked>0))emit('inked');F.inked=g.ink}
   if(g.sap){gain(-g.sap);emit('sap',{f,n:g.sap})}
   if(g.venom&&G.hp>0&&Math.random()<.35){F.poison={left:4,tick:1,a:a*.28,f};emit('poisoned')}if(G.cls==='warrior')gain(5*flow());
   if(G.hp<=0)down(f);return true;
@@ -486,7 +517,8 @@ const Engine=(()=>{
  }
  function fall(f){
   for(const x of F.foes)if(x.loot){G.pots.potion+=x.loot;x.loot=0} // a knockout never costs potions
-  G.hp=0;G.falls++;for(const a of allies)a.hp=Math.max(a.hp,a.max*.5);tally('falls',1);F.phase='dead';F.t=6;F.careful=25;F.poison=null;F.held=0;F.chill=null;F.curse=0;F.burn=null;F.foes=[];F.minions=[];F.shield=0;F.buffs={};F.streak++;emit('fall',{f});
+  G.hp=0;G.falls++;for(const a of allies)a.hp=Math.max(a.hp,a.max*.5);tally('falls',1);F.phase='dead';F.t=6;F.careful=25;F.poison=null;F.held=0;F.chill=null;F.curse=0;F.inked=0;F.burn=null;F.foes=[];F.minions=[];F.shield=0;F.buffs={};F.streak++;emit('fall',{f});
+  if(G.place==='giant'){const f0=f&&f.giant?f:null,pc=f0?Math.round((1-f0.hp/f0.max)*100):0;G.giant.best=Math.max(G.giant.best,pc);G.place='wild';F.streak=0;emit('giantfall',{pc});return}
   if(G.place==='tower'){const n=G.tower.at;G.place='wild';G.tower.at=0;F.streak=0;F.floor=null;emit('towerfall',{n});return}
   if(F.streak>=2){const i=GROUNDS.findIndex(g=>g.id===G.ground);if(i>0){G.ground=GROUNDS[i-1].id;F.streak=0;emit('retreat',{g:GROUNDS[i-1]})}}
  }
@@ -503,14 +535,14 @@ const Engine=(()=>{
   if(t.down>0&&(a.mul||a.dot))return false;if(a.id==='rend')return alive().some(f=>Object.keys(f.dots).length);
   return a.id!=='execute'||t.hp<t.max*.35;
  }
- const slams=()=>ground().slam&&(!ground().dragon||alive().some(f=>f.ph>1)); // a dragon only breathes fire at the end
+ const slams=()=>(ground().slam||ground().sing)&&(!ground().dragon||alive().some(f=>f.ph>1)); // a dragon only breathes fire at the end
  function wise(a){ // when the hero picks an ability without being told
   const t=target(),n=alive().length;
   switch(a.id){
    case'heavy':return t.hp>S.power*.8;
-   case'bash':if(ground().soar&&!ground().dragon)return t.up>0;if(ground().gore)return t.n%3===2;if(slams())return t.wind>0; // stuns are saved for a troll's slam
+   case'bash':if(ground().soar&&!ground().dragon&&!ground().giant)return t.up>0;if(ground().shell)return t.shut>0;if(ground().gore)return t.n%3===2;if(slams())return t.wind>0; // stuns are saved for a troll's slam
     return t.hp>S.power*2;
-   case'quake':if(ground().soar&&!ground().dragon)return t.up>0;if(ground().gore)return t.n%3===2;if(slams())return t.wind>0;return n>1||t.hp>S.power*4;
+   case'quake':if(ground().soar&&!ground().dragon&&!ground().giant)return t.up>0;if(ground().shell)return t.shut>0;if(ground().gore)return t.n%3===2;if(slams())return t.wind>0;return n>1||t.hp>S.power*4;
    case'stasis':return G.res<55&&(F.cds.meteor>5||F.cds.nova>5)&&(t.hp>S.power*5||n>1);
    case'storm':case'shade':case'balance':return t.hp>S.power*5||n>1;
    case'rend':return alive().reduce((s,f)=>s+owed(f),0)>2.6;
@@ -589,7 +621,7 @@ const Engine=(()=>{
  // ---------- spawning ----------
  const TOUGH={hp:.6,dmg:.3,xp:.18};
  function spawn(){
-  if(G.place==='tower'){enterFloor();return}
+  if(G.place==='tower'){enterFloor();return}if(G.place==='giant'){enterGiant();return}
   const g=ground(),elite=Math.random()<ELITE_ODDS&&G.kills[g.id]>=8,top=GROUNDS.indexOf(g)===0&&G.lvl===1&&G.kills.chicken<4?1:g.pack[1],n=elite?1:ri(g.pack[0],top),w=extra();F.foes=[];
   for(let i=0;i<n;i++){
    const l=elite?g.lv[1]:ri(g.lv[0],g.lv[1]),s=1+.13*(l-g.lv[0]),hp=g.hp*s*(elite?3.2:1)*rnd(.93,1.07)*(1+TOUGH.hp*w);
@@ -605,7 +637,7 @@ const Engine=(()=>{
  const CURVE=GROUNDS.map((g,i)=>{const near=GROUNDS.slice(Math.max(0,i-1),i+2),avg=f=>Math.exp(near.reduce((s,x)=>s+Math.log(f(x)),0)/near.length);return{l:near.reduce((s,x)=>s+(x.lv[0]+x.lv[1])/2,0)/near.length,hp:avg(x=>x.hp*packOf(x)),dps:avg(x=>x.dmg*packOf(x)/x.spd),xp:avg(x=>x.xp*packOf(x)),gold:avg(goldOf)}});
  const GROW={hp:1.07,dps:1.045,xp:1,gold:1.05};
  function curve(l,k){let i=0;while(i<CURVE.length-2&&CURVE[i+1].l<l)i++;const a=CURVE[i],b=CURVE[i+1],t=Math.max(0,Math.min(1,(l-a.l)/(b.l-a.l)));return Math.exp(Math.log(a[k])*(1-t)+Math.log(b[k])*t)*Math.pow(GROW[k],Math.max(0,l-b.l))}
- const towerLevel=n=>27+n,POOL=GROUNDS.filter(g=>!g.dragon);
+ const towerLevel=n=>27+n,POOL=GROUNDS.filter(g=>!g.dragon&&!g.reborn);
  function setFloor(){const n=G.tower.at;F.floor=n%10?POOL[(n*13+Math.floor(n/10)*5)%POOL.length]:GUARDIANS[(n/10-1)%3];F.left=n%10?TOWER_PACKS:1;emit('floor',{n,g:F.floor})}
  function enterFloor(){
   if(!F.floor)setFloor();const g=F.floor,n=G.tower.at,l=towerLevel(n),boss=!!g.tower,cnt=boss?1:ri(g.pack[0],g.pack[1]),avg=boss?1:packOf(g),w=extra();F.foes=[];
@@ -614,11 +646,36 @@ const Engine=(()=>{
   F.tgt=null;F.phase='fight';F.atk=.4;F.fresh=true;F.clock=0;emit('spawn',{foes:F.foes,elite:boss});
  }
  // a fight in the tower that drags on past a minute gets steadily more dangerous, so nobody can get stuck
- const tired=()=>G.place==='tower'&&F.clock>60?1+(F.clock-60)/40:1;
+ const tired=()=>G.place==='tower'&&F.clock>60?1+(F.clock-60)/40:G.place==='giant'&&F.clock>150?1+(F.clock-150)/40:1;
  function climb(){
   if(--F.left>0)return;const n=G.tower.at,first=n>G.tower.best,gold=Math.round(curve(towerLevel(n),'gold')*(first?8:1.5)*(n%10?1:3)*(1+S.sell));
-  G.gold+=gold;tally('gold',gold);tally('floors',1);quest('floor');if(first){G.tower.best=n;best('tower',n)}
+  G.gold+=gold;tally('gold',gold);tally('floors',1);quest('floor');if(first){G.tower.best=n;if(n%10===0&&n>V.tower)egg(1);best('tower',n)}
   emit('floordone',{n,first,gold});G.tower.at=n+1;setFloor();
+ }
+
+ // ---------- eggs and pets ----------
+ // Counted upwards only, so two devices can be joined by the higher number: eggs found and eggs used, one nest after another.
+ const eggsOf=r=>Math.max(0,(V.eggs[r]||0)-(V.used[r]||0));
+ function egg(low=0){const q=Math.random(),r=Math.max(low,q<.03?3:q<.14?2:q<.42?1:0);V.eggs[r]=(V.eggs[r]||0)+1;tally('eggs',1);emit('egg',{r});return r}
+ // the egg in the nest: its kind, and how many monsters it still has to hear beaten
+ function nest(){const n=Math.floor(V.nest/10);if(n<=V.hatched)return null;const r=V.nest%10,left=Math.max(0,EGGS[r].warm-(sumOf(V.book)-V.warm));return{r,left,of:EGGS[r].warm}}
+ function warm(r){r=+r;if(nest()||!eggsOf(r))return false;V.used[r]=(V.used[r]||0)+1;V.nest=(V.hatched+1)*10+r;V.warm=sumOf(V.book);return true}
+ function hatch(){const n=nest();if(!n||n.left)return null;const l=Object.keys(PETS).filter(k=>PETS[k].egg===n.r),fresh=l.filter(k=>!V.pets[k]),id=pick(fresh.length&&Math.random()<.6?fresh:l);V.hatched=Math.floor(V.nest/10);V.pets[id]=(V.pets[id]||0)+1;if(!G.pet)G.pet=id;derive();return id}
+ function choosePet(id){G.pet=id&&V.pets[id]?id:'';derive()}
+ // ---------- the weekly giant ----------
+ // w is the number of the week where the player is; the page passes it in
+ const giantOf=w=>((w%GIANTS.length)+GIANTS.length)%GIANTS.length;
+ function giantWeek(w){if(G.place==='giant'&&G.giant)return G.giant;if(!G.giant||G.giant.w!==w)G.giant={w,k:giantOf(w),won:0,best:0};return G.giant}
+ function enterGiant(){
+  const g=GIANTS[G.giant.k],l=G.lvl,w=extra(),hp=curve(l,'hp')*11*Math.exp(-.021*Math.max(0,l-36))*(1+TOUGH.hp*w);
+  F.foes=[{id:uid++,kind:g.id,giant:1,name:g.mob,lvl:l,max:hp,hp,xp:curve(l,'xp')*8,px:1+TOUGH.xp*w,dmg:curve(l,'dps')*g.spd*.88*(1+TOUGH.dmg*w),spd:g.spd,arm:l*3,t:g.spd,stun:0,slow:0,dots:{},elite:true,n:0,i:0}];
+  F.tgt=null;F.phase='fight';F.atk=.4;F.fresh=true;F.clock=0;emit('spawn',{foes:F.foes,elite:true});
+ }
+ function felled(f){
+  f.hp=0;f.dead=true;emit('kill',{f,x:0});if(F.tally)F.tally.giant=f.name;const g=G.giant,first=!g.won,fresh=!V.giants[f.kind];g.won=1;g.best=100;V.giants[f.kind]=(V.giants[f.kind]||0)+1;V.boss[f.kind]=(V.boss[f.kind]||0)+1;quest('boss');
+  const gold=Math.round(fights(first?150:12));G.gold+=gold;tally('gold',gold);let it=null,e=-1;
+  if(first){it=gear(Math.min(GEAR_TOP,G.lvl+1),3,0,true);G.bag.push(it);e=egg(1);allyXp(f.xp,G.lvl);getXp(f.xp*(1+S.xp))}
+  F.foes=[];F.poison=null;F.burn=null;F.curse=0;F.chill=null;F.inked=0;F.held=0;G.place='wild';F.phase='rest';F.t=1;derive();emit('giantdown',{f,first,fresh,gold,it,egg:e});emit('move');
  }
 
  // ---------- daily quests ----------
@@ -637,12 +694,12 @@ const Engine=(()=>{
   if(D.q.every(x=>x.got)&&!D.all){D.all=1;V.days++;it=gear(Math.max(1,G.lvl),Math.random()<.15?3:2,0,true);G.bag.push(it);G.pots.wisdom++}return{gold,it}}
 
  // ---------- a new journey ----------
- const canJourney=()=>G.lvl>=LEVEL_CAP&&!!G.elites.dragon;
+ const canJourney=()=>G.lvl>=JOURNEY_LVL&&!!G.elites.dragon;
  function newJourney(){
   if(!canJourney())return false;party=[];allies=[];for(const k in G.kills){G.past[k]=(G.past[k]||0)+G.kills[k];G.kills[k]=0}
   G.star++;G.vault=[...Object.values(G.gear).filter(Boolean),...(G.vault||[])];G.elites={};G.lvl=1;G.xp=0;G.path='';G.points=G.race==='human'?1:0;G.ranks={};G.gear={};G.bag=[];G.ground='chicken';G.place='town';G.tower={best:0,at:0};G.day=null;G.stock=null;
   G.gear.weapon=gear(1,1,'weapon');learn();boot();G.hp=S.maxhp;return true}
- // gear left in the chest comes back at the top level
+ // gear left in the chest comes back at level 80
  function openVault(){const l=G.vault;delete G.vault;for(const it of l){const w=G.gear[it.slot];if(!w||score(it)>score(w)){if(w)G.bag.push(w);G.gear[it.slot]=it}else G.bag.push(it)}derive();G.hp=S.maxhp;emit('vault',{n:l.length})}
  const awayCap=()=>OFFLINE_CAP+3600*(V.up.inn||0);
 
@@ -675,7 +732,7 @@ const Engine=(()=>{
    for(const k in f.dots){const d=f.dots[k];if(!d)continue;d.left-=dt;d.tick-=dt;if(d.tick<=0){d.tick+=1;if(c==='warlock'&&!d.ally)gain(1.6*flow());hurtFoe(f,d.mul,d.ally?{dot:1,ally:d.ally,by:'ally'}:{dot:1,leech:d.leech,by:k});if(F.phase!=='fight')return}if(d.left<=0)delete f.dots[k]}
   }
   if(F.poison){const q=F.poison;q.left-=dt;q.tick-=dt;if(q.tick<=0){q.tick+=1;G.hp-=q.a;emit('sick',{a:q.a});if(G.hp<=0&&down(q.f))return}if(q.left<=0)F.poison=null}
-  if(F.curse>0)F.curse-=dt;if(buff('anthem'))mend(S.maxhp*.01*dt);
+  if(F.curse>0)F.curse-=dt;if(F.inked>0)F.inked-=dt;if(buff('anthem'))mend(S.maxhp*.01*dt);
   if(buff('storm')){F.stormT-=dt;if(F.stormT<=0){F.stormT+=.5;const l=alive().filter(f=>!(f.down>0));if(l.length){const f=pick(l);emit('stormhit',{f});hurtFoe(f,.42*rankMul('storm'),{by:'storm'});if(F.phase!=='fight')return}}}
   const big=cls().abil[6];if(big.tick&&buff(big.id)&&(F.beat-=dt)<=0){F.beat+=big.tick.every;const l=alive().filter(f=>!(f.down>0));if(l.length){emit('beat',{id:big.id,list:l});for(const f of l)if(f.hp>0)hurtFoe(f,big.tick.mul*rankMul(big.id),{by:big.id,tick:1});if(F.phase!=='fight')return}}
   if(buff('dawnwings'))mend(S.maxhp*.02*(1+S.heal)*dt);
@@ -688,22 +745,24 @@ const Engine=(()=>{
   auto();if(F.phase!=='fight')return;
   for(const f of alive()){
    if(f.down>0){f.stun=0;f.down-=dt;if(f.down<=0){f.t=f.spd;emit('burst',{f});hurtMe(f,f.dmg*ground(f.kind).burrow*rnd(.9,1.1));if(F.phase!=='fight')return}continue}
-   if(f.stun>0){f.stun-=dt;if(f.wind>0){f.wind=0;f.t=f.spd;emit('interrupt',{f})}if(f.up>0){f.up=0;f.cyc=0;emit('grounded',{f})}if(ground(f.kind).gore)f.n=0;if(ground(f.kind).tend)f.sing=0;continue}
+   if(f.stun>0){f.stun-=dt;if(f.wind>0){f.wind=0;f.t=f.spd;emit('interrupt',{f})}if(f.up>0){f.up=0;f.cyc=0;emit('grounded',{f})}if(f.shut>0){f.shut=0;f.cyc=0;emit('cracked',{f})}if(ground(f.kind).gore)f.n=0;if(ground(f.kind).tend)f.sing=0;continue}
    if(f.slow>0)f.slow-=dt;
    const g=ground(f.kind),gang=g.gang?1+g.gang*(alive().length-1):1,mad=g.enrage&&f.hp<f.max*.3;if(mad&&!f.mad){f.mad=true;emit('enrage',{f})}
-   if(g.fade){f.cyc=(f.cyc||rnd(0,2))+dt;if(f.faded>0)f.faded-=dt;if(f.cyc>7){f.cyc=0;f.faded=2;emit('faded',{f})}}
+   if(g.fade){f.cyc=(f.cyc||rnd(0,2))+dt;if(f.faded>0)f.faded-=dt;if(f.cyc>7){f.cyc=0;f.faded=2;f.hid=1;emit('faded',{f})}}
+   if(g.shell){f.cyc=(f.cyc===undefined?rnd(2,6):f.cyc)+dt;if(f.shut>0)f.shut-=dt;if(f.cyc>9){f.cyc=0;f.shut=g.shell;emit('shell',{f})}}
    if(g.burrow){f.cyc=(f.cyc===undefined?rnd(2,6):f.cyc)+dt;if(f.cyc>9.5){f.cyc=0;f.down=2.2;f.dots={};emit('burrow',{f});continue}}
    if(g.tend){f.sing=(f.sing===undefined?rnd(0,3):f.sing)+dt;if(f.sing>6){f.sing=0;const w=alive().sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];if(w.hp<w.max*.97){const a=w.max*g.tend;w.hp=Math.min(w.max,w.hp+a);emit('tend',{f,to:w,a})}}}
    if(g.bark){f.grow=(f.grow||0)+dt;if(f.grow>.8){f.grow=0;if((f.bark||0)<8){f.bark=(f.bark||0)+1;emit('bark',{f,n:f.bark})}}}
    if(g.scorch&&(!g.dragon||f.ph>0)){f.heat=(f.heat===undefined?rnd(3,6):f.heat)+dt;if(f.heat>9){f.heat=0;F.burn={left:4,tick:.5,a:f.dmg*g.scorch*(1-reduce(S.armorv,f.lvl)),f};emit('scorch',{f})}}
    if(g.soar&&(!g.dragon||f.ph===1)){f.cyc=(f.cyc===undefined?4:f.cyc)+dt;if(f.up>0)f.up-=dt;if(f.cyc>9){f.cyc=0;f.up=3.2;emit('soar',{f})}}
    if(g.guard){f.cyc=(f.cyc===undefined?9:f.cyc)+dt;if(f.cyc>10){f.cyc=0;f.guard=f.max*g.guard*Math.pow(.85,f.guards||0);f.guards=(f.guards||0)+1;emit('guard',{f})}}
-   if(f.wind>0){f.wind-=dt*(f.slow>0?.7:1);if(f.wind<=0){f.t=f.spd;emit('slam',{f});const lands=hurtMe(f,f.dmg*g.slam*tired()*rnd(.9,1.1));if(F.phase!=='fight')return;if(lands&&g.knock){F.held=g.knock;emit('held',{f,flat:1})}}continue}
+   if(f.wind>0){f.wind-=dt*(f.slow>0?.7:1);if(f.wind<=0){f.t=f.spd;if(g.sing){emit('song',{f});F.held=Math.max(F.held,g.sing);continue}emit('slam',{f});const lands=hurtMe(f,f.dmg*g.slam*tired()*rnd(.9,1.1));if(F.phase!=='fight')return;if(lands&&g.knock){F.held=g.knock;emit('held',{f,flat:1})}}continue}
    if(g.regrow)f.hp=Math.min(f.max,f.hp+f.max*g.regrow*dt);
    f.t-=dt*(f.slow>0?.55:1)*(mad?1.4:1)*(g.ramp?Math.min(1.9,1+g.ramp*f.n):1)*(g.rush?1+g.rush*(alive().length-1):1)*(g.dragon&&f.ph>1?1.3:1);
    if(f.t<=0&&g.slam&&(!g.dragon||f.ph>1)&&f.n%3===2){f.n++;f.wind=2.3;emit('windup',{f});continue}
+   if(f.t<=0&&g.sing&&f.n%4===3){f.n++;f.wind=2.3;emit('windup',{f,song:1});continue}
    if(f.t<=0&&g.gulp&&f.n%4===3){f.n++;f.t+=f.spd;const m=F.minions.find(x=>x.kind!=='imp'&&!(x.away>0))||F.minions.find(x=>!(x.away>0));if(m){m.away=4;m.hp=Math.max(1,m.hp-m.max*.15);emit('gulp',{f,m})}else{F.held=1.7;emit('held',{f})}continue}
-   if(f.t<=0){f.t+=f.spd;f.n++;const big=g.charge&&f.n%4===0||g.gore&&f.n%3===0;emit('foeHit',{f,big});hurtMe(f,f.dmg*gang*tired()*(big?g.gore||2:1)*rnd(.88,1.12));if(F.phase!=='fight')return}
+   if(f.t<=0){f.t+=f.spd;f.n++;const lurk=g.ambush&&f.hid&&!(f.faded>0),big=g.charge&&f.n%4===0||g.gore&&f.n%3===0||lurk;if(lurk)f.hid=0;emit('foeHit',{f,big});hurtMe(f,f.dmg*gang*tired()*(big?lurk?g.ambush:g.gore||2:1)*rnd(.88,1.12));if(F.phase!=='fight')return}
   }
   if(G.autoPot&&G.hp<S.maxhp*.35)drink();
  }
@@ -719,9 +778,10 @@ const Engine=(()=>{
  // ---------- moving about ----------
  const open=g=>{const i=GROUNDS.indexOf(g);return i===0||G.kills[GROUNDS[i-1].id]>=g.need};
  function go(place){
-  if(place==='tower'){if(G.lvl<TOWER_OPEN)return false}else if(place!=='town'&&!open(ground(place)))return false;
-  F.foes=[];F.shield=0;F.buffs={};F.poison=null;F.held=0;F.chill=null;F.curse=0;F.burn=null;F.floor=null;if(place!=='tower')G.tower.at=0;
-  if(place==='tower'){if(G.hp<=0)G.hp=S.maxhp*.3;G.place='tower';G.tower.at=Math.floor(G.tower.best/10)*10+1;F.left=0;F.streak=0;F.phase='seek';F.t=1.6;setFloor()}
+  if(place==='tower'){if(G.lvl<TOWER_OPEN)return false}else if(place==='giant'){if(G.lvl<GIANT_LVL||!G.giant)return false}else if(place!=='town'&&!open(ground(place)))return false;
+  F.foes=[];F.shield=0;F.buffs={};F.poison=null;F.held=0;F.chill=null;F.curse=0;F.inked=0;F.burn=null;F.floor=null;if(place!=='tower')G.tower.at=0;
+  if(place==='giant'){G.place='giant';G.hp=S.maxhp;for(const a of allies)a.hp=a.max;G.res=cls().school==='phys'&&G.cls==='warrior'?0:100;F.cds={};F.streak=0;F.phase='seek';F.t=1.8}
+  else if(place==='tower'){if(G.hp<=0)G.hp=S.maxhp*.3;G.place='tower';G.tower.at=Math.floor(G.tower.best/10)*10+1;F.left=0;F.streak=0;F.phase='seek';F.t=1.6;setFloor()}
   else if(place==='town'){if(G.hp<=0)G.hp=1;G.place='town';F.phase='town';F.minions=[]}
   else{const g=ground(place);if(!open(g))return false;if(G.hp<=0)G.hp=S.maxhp*.3;if(G.ground!==g.id)F.streak=0;G.place='wild';G.ground=g.id;F.phase='seek';F.t=1.2}
   emit('move');return true;
@@ -785,8 +845,8 @@ const Engine=(()=>{
   muted=false;const r=F.tally;if(G.tower.best>from)r.best=G.tower.best;F.tally=null;F.foes=[];if(F.phase==='fight'){F.phase='seek';F.t=1}
   if(G.restock<G.played)restock();return r;
  }
- return{setParty,partyRoom,extra,path,setPath,pathCost,recipe,canCraft,craft,kept,cdOf,get allies(){return allies},on:f=>subs.push(f),jump,create,load,tick,away,go,cast,usable,drink,equip,equipBest,train,forget,derive,restock,gear,open,need,score,better,price,stat,rank,rankMul,known,abil,target,alive,Shop,ground,
+ return{giantGold:()=>Math.round(fights(150)),eggsOf,egg,nest,warm,hatch,choosePet,giantWeek,giantOf,setParty,partyRoom,extra,path,setPath,pathCost,recipe,canCraft,craft,kept,cdOf,get allies(){return allies},on:f=>subs.push(f),jump,create,load,tick,away,go,cast,usable,drink,equip,equipBest,train,forget,derive,restock,gear,open,need,score,better,price,stat,rank,rankMul,known,abil,target,alive,Shop,ground,
   get V(){return V},setVillage(v){V=joinV(joinV(blank(),V),v||{});if(G)derive();return V},joinVillage:joinV,awayCap,towerLevel,daily,claim,questText,questPay,newJourney,canJourney,mates,
   get G(){return G},get F(){return F},get S(){return S},buff,flow,reduce};
 })();
-if(typeof module!=='undefined')module.exports={PATHS,PATH_LVL,ALLY,CRAFT,LEVEL_CAP,Engine,GROUNDS,CLASSES,RACES,SLOTS,SETS,VILLAGE,ACHIEVEMENTS,GUARDIANS,VILLAGE_COST,TOWER_OPEN};
+if(typeof module!=='undefined')module.exports={GIANTS,GIANT_LVL,PETS,EGGS,PET_MAX,petMul,JOURNEY_LVL,PATHS,PATH_LVL,ALLY,CRAFT,LEVEL_CAP,Engine,GROUNDS,CLASSES,RACES,SLOTS,SETS,VILLAGE,ACHIEVEMENTS,GUARDIANS,VILLAGE_COST,TOWER_OPEN};

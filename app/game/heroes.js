@@ -1,10 +1,10 @@
 // Painted heroes. Each file holds the body, then the weapon arm, then a map of which pixels are hat, armour, weapon and boots (60, 120, 180, 240),
 // so worn gear can recolour them.
 const Hero=(()=>{
- const TIER={1:1,2:4,3:9},key=(r,c,n)=>`${r}_${c}_${n}`,bad=new Set,files={},done=new Map;
+ const TIER={1:1,2:4,3:9,4:13},key=(r,c,n)=>`${r}_${c}_${n}`,bad=new Set,files={},done=new Map;
  const has=(r,c,n)=>!!HEROART[key(r,c,n)]&&!bad.has(key(r,c,n));
  // starter, fine or legendary outfit, from the gear worn; the closest one that is painted
- function outfit(r,c,look){let n=1;if(look){const t=(look.w[0]+look.h[0]+look.c[0]*2+look.b[0])/5;n=t<=3.2?1:t<=7.2?2:3}for(const q of[n,n-1,n-2,n+1,n+2])if(q>0&&q<4&&has(r,c,q))return q;return 0}
+ function outfit(r,c,look){let n=1;if(look){const t=(look.w[0]+look.h[0]+look.c[0]*2+look.b[0])/5;n=t<=3.2?1:t<=7.2?2:t<=11.5?3:4}for(const q of[n,n-1,n-2,n-3,n+1,n+2])if(q>0&&q<5&&has(r,c,q))return q;return 0}
  const load=u=>files[u]=files[u]||new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=()=>{delete files[u];no(new Error(u))};i.src=u});
  // colour maths (Lab)
  const lin=Float32Array.from({length:256},(_,i)=>{i/=255;return i>.04045?((i+.055)/1.055)**2.4:i/12.92}),f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116,g=t=>t>.206893?t*t*t:(t-16/116)/7.787;
