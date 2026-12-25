@@ -1,10 +1,11 @@
-// Painted heroes. Each file holds the body, then the weapon arm, then a map of which pixels are hat, armour, weapon and boots (60, 120, 180, 240),
+// Painted heroes. Each file holds two outfits side by side; each is the body, then the weapon arm, then a map of which pixels are hat, armour, weapon and boots (60, 120, 180, 240),
 // so worn gear can recolour them.
 const Hero=(()=>{
  const TIER={1:1,2:4,3:9,4:13},key=(r,c,n)=>`${r}_${c}_${n}`,bad=new Set,files={},done=new Map;
  const has=(r,c,n)=>!!HEROART[key(r,c,n)]&&!bad.has(key(r,c,n));
  // starter, fine or legendary outfit, from the gear worn; the closest one that is painted
  function outfit(r,c,look){let n=1;if(look){const t=(look.w[0]+look.h[0]+look.c[0]*2+look.b[0])/5;n=t<=3.2?1:t<=7.2?2:t<=11.5?3:4}for(const q of[n,n-1,n-2,n-3,n+1,n+2])if(q>0&&q<5&&has(r,c,q))return q;return 0}
+ const sheet=(r,c,k)=>`game/hero/${r}_${c}_${HEROART[k][4][0]}.webp`;
  const load=u=>files[u]=files[u]||new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=()=>{delete files[u];no(new Error(u))};i.src=u});
  // colour maths (Lab)
  const lin=Float32Array.from({length:256},(_,i)=>{i/=255;return i>.04045?((i+.055)/1.055)**2.4:i/12.92}),f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116,g=t=>t>.206893?t*t*t:(t-16/116)/7.787;
@@ -21,14 +22,14 @@ const Hero=(()=>{
  const idOf=(r,c,look)=>r+c+(look?['w','h','c','b'].map(q=>look[q][0]).join(''):'');
  // the finished hero: {body, arm, box, legs}
  function get(r,c,look){const n=outfit(r,c,look),id=idOf(r,c,look);if(!n)return null;if(done.has(id)){const v=done.get(id);done.delete(id);done.set(id,v);return v}
-  const k=key(r,c,n),sh=shifts(r,c,n,look),need=Object.keys(sh).length>0,u=`game/hero/${k}`;
-  const job={n,box:HEROART[k][0],legs:HEROART[k][2],pivot:HEROART[k][3],ready:null};job.wait=load(u+'.webp').then(im=>{const w=im.naturalWidth,h=im.naturalHeight,all=cv(w,h),x=all.getContext('2d',{willReadFrequently:need});x.drawImage(im,0,0);
+  const k=key(r,c,n),sh=shifts(r,c,n,look),need=Object.keys(sh).length>0,u=sheet(r,c,k),at=HEROART[k][4];
+  const job={n,box:HEROART[k][0],legs:HEROART[k][2],pivot:HEROART[k][3],ready:null};job.wait=load(u).then(im=>{const w=at[2],h=at[3],all=cv(w,h),x=all.getContext('2d',{willReadFrequently:need});x.drawImage(im,at[1],0,w,h,0,0,w,h);
     const H=h/3;if(need)try{tint(x,w,H,sh)}catch(e){}
     const cut=t=>{const c=cv(w,H);c.getContext('2d').drawImage(all,0,-t);return c};return job.ready={body:cut(0),arm:cut(H)}}).catch(e=>{bad.add(k);done.delete(id);throw e});
   done.set(id,job);if(done.size>8)done.delete(done.keys().next().value);return job}
  // for menus: a picture inside an <svg> that uses the same units as the drawn heroes
  const at=([x,y,w,h],u)=>`<image href="${u}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
- function plain(r,c,arm=1){const n=outfit(r,c);if(!n)return'';const k=key(r,c,n),[x,y,w,h]=HEROART[k][0],s=d=>`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><image href="game/hero/${k}.webp" y="${d}" width="${w}" height="${3*h}" preserveAspectRatio="none"/></svg>`;return`<g>${s(0)}${arm?s(-h):''}</g>`}
+ function plain(r,c,arm=1){const n=outfit(r,c);if(!n)return'';const k=key(r,c,n),[x,y,w,h]=HEROART[k][0],[,ax,aw,ah,sw,sh]=HEROART[k][4],px=w/aw,py=3*h/ah,s=d=>`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><image href="${sheet(r,c,k)}" x="${-ax*px}" y="${d}" width="${sw*px}" height="${sh*py}" preserveAspectRatio="none"/></svg>`;return`<g>${s(0)}${arm?s(-h):''}</g>`}
  let again=()=>{};
  function svg(r,c,look){const j=get(r,c,look);if(!j)return Art.hero(r,c,{look});if(!j.ready){if(!j.told){j.told=1;j.wait.then(()=>again()).catch(()=>again())}return plain(r,c)}if(!j.url){const b=j.ready.body,m=cv(b.width,b.height),x=m.getContext('2d');x.drawImage(b,0,0);x.drawImage(j.ready.arm,0,0);j.url=m.toDataURL('image/webp',.9)}return`<g>${at(j.box,j.url)}</g>`}
  return{get,has,outfit,plain,svg,box:(r,c)=>HEROART[key(r,c,outfit(r,c))]?.[0],set onready(f){again=f}};
