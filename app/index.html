@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Mossgate idle RPG</title>
+<meta name="claude:search" content="An idle fantasy role-playing game set in and around the village of Mossgate. You pick one of eleven races and one of nine classes, then your hero fights farm pests, cave spiders, swamp trolls and the undead on their own while you collect loot, equip gear, train skills and trade at three village shops. Painted storybook look with lit scenes, sound effects and music for every region, in a dark wine-red frame. Also known as an incremental game, auto-battler or AFK RPG.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="icon" type="image/png" href="game/title/icon64.png"><link rel="apple-touch-icon" href="game/title/icon180.png">
+<link rel="stylesheet" href="game/style.css"></head><body>
+
+<main id="title">
+ <button class="art" data-act="enter" tabindex="-1" aria-hidden="true"><picture><source media="(min-aspect-ratio:1/1)" srcset="game/title/wide.jpg"><img src="game/title/tall.jpg" alt=""></picture></button>
+ <h1>Mossgate</h1>
+ <button class="iconb" id="tsnd" data-act="mute" aria-label="Sound"></button>
+ <div class="tfoot"><button class="gold" id="tgo" data-act="enter">Play</button><button class="line" id="tsw" data-act="titleheroes" hidden>Switch hero</button><button class="line" id="tmv" data-act="move" hidden>I have a code</button></div>
+</main>
+
+<main id="create" hidden>
+ <div class="stage"><canvas id="cstage" aria-hidden="true"></canvas><h1>Mossgate</h1></div>
+ <div class="cbody"><div id="cform"></div></div>
+ <div class="cfoot" id="cfoot"></div>
+</main>
+
+<main id="game" hidden>
+ <section class="left">
+  <header class="hud">
+   <button class="who" data-act="heroes" aria-label="Switch heroes"><b id="hname"></b><span id="hsub"></span></button>
+   <span class="purse" title="Gold"><i id="coin"></i><b id="gold">0</b></span>
+   <button class="iconb" id="menub" data-act="menu" aria-label="Menu"></button>
+   <div class="bars"><div class="bar hp"><i id="hpf"></i><u id="shf"></u><span id="hpt"></span></div><div class="bar res"><i id="rsf"></i><span id="rst"></span></div></div>
+  </header>
+  <div class="scene"><canvas id="scene" role="img" aria-label="Your hero in the current area. Tap a monster to target it, or a shop to enter it."></canvas>
+   <div id="inn" hidden><p id="innsay"></p><button class="line" data-act="leave">Leave shop</button></div><div id="place"></div><div id="buffs"></div><div id="banner" aria-live="polite"></div><div id="loot"></div><button id="setout" class="gold" data-act="setout" hidden></button></div>
+  <div class="xp"><i id="xpf"></i><span id="xpt"></span></div>
+  <button id="goal" data-act="goal" hidden><i></i><span></span><em></em></button>
+  <div class="abar" id="abar"></div>
+  <div class="logwide"><h2>Journal</h2><div class="log"></div></div>
+ </section>
+ <section class="right">
+  <div class="panel" id="panel" tabindex="-1"></div>
+  <nav id="tabs"></nav>
+ </section>
+</main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="shades"></defs></svg>
+<div id="toast" role="status"></div>
+<dialog id="dlg"></dialog>
+<script>window.MOSSGATE_APP='1.2'</script><script src="game/icons.js"></script><script src="game/items.js"></script><script src="game/engine.js"></script><script src="game/art.js"></script><script src="game/herodata.js"></script><script src="game/heroes.js"></script><script src="game/scene.js"></script><script src="game/sound.js"></script><script src="game/ui.js"></script>
+</body></html>
