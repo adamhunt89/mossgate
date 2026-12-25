@@ -24,7 +24,8 @@ const CLASSES={
    {id:'shout',name:'Battle shout',lvl:6,cost:0,cd:26,text:(m,r)=>`Gain 25 rage and deal ${20+r*5}% more damage for 10 seconds.`},
    {id:'execute',name:'Finishing blow',lvl:8,cost:35,cd:7,mul:4.2,text:m=>`${m(4.2)} damage. Only works on enemies below 35% health.`},
    {id:'quake',name:'Earthbreaker',lvl:45,cost:20,cd:16,mul:3,aoe:1,stun:1.6,text:m=>`Split the ground under every enemy for ${m(3)} damage and a 1.6 second stun.`},
-   {id:'laststand',name:'Last stand',lvl:65,cost:0,cd:60,text:(m,r)=>`Heal 25% of your health. For 10 seconds you deal ${30+r*6}% more damage and take ${50+r*2}% less.`}],
+   {id:'laststand',name:'Last stand',lvl:65,cost:0,cd:60,text:(m,r)=>`Heal 25% of your health. For 10 seconds you deal ${30+r*6}% more damage and take ${50+r*2}% less.`},
+   {id:'titan',name:'Titan form',lvl:90,cost:10,cd:60,text:(m,r)=>`For 14 seconds you are a giant: ${35+r*5}% more damage, 20% less taken, and every blow also hits all other enemies for half its damage.`}],
   pass:[{id:'mastery',name:'Sword drill',text:r=>`${r*4}% more physical damage`,mods:{phys:.04}},{id:'hide',name:'Thick hide',text:r=>`${r*8}% more armor and ${r*2}% more health`,mods:{armor:.08,hp:.02}},{id:'second',name:'Second wind',text:r=>`Heal ${r*2}% of your health after each kill`,mods:{killheal:.02}}]},
  archer:{name:'Archer',line:'Steady shots and big criticals. Focus refills on its own.',school:'phys',res:'Focus',resCol:'#b7d558',hp:92,hpl:14.6,pow:9.8,powl:2.35,armor:9,armorl:3.1,swing:1.8,range:'arrow',crit:.06,
   abil:[
@@ -34,7 +35,8 @@ const CLASSES={
    {id:'volley',name:'Volley',lvl:6,cost:45,cd:8,mul:1.35,aoe:1,shot:'arrow',text:m=>`Arrows rain on every enemy for ${m(1.35)} damage.`},
    {id:'eagle',name:'Eagle eye',lvl:8,cost:10,cd:24,text:(m,r)=>`${25+r*5}% more critical chance for 8 seconds.`},
    {id:'storm',name:'Arrow storm',lvl:45,cost:10,cd:26,text:m=>`For 8 seconds an extra arrow strikes a random enemy twice a second for ${m(.42)} damage.`},
-   {id:'comet',name:'Comet arrow',lvl:65,cost:20,cd:24,mul:6.5,shot:'comet',splash:.4,text:m=>`One huge burning arrow for ${m(6.5)} damage. Enemies beside the target take ${m(2.6)}.`}],
+   {id:'comet',name:'Comet arrow',lvl:65,cost:20,cd:24,mul:6.5,shot:'comet',splash:.4,text:m=>`One huge burning arrow for ${m(6.5)} damage. Enemies beside the target take ${m(2.6)}.`},
+   {id:'falcon',name:'Star falcon',lvl:90,cost:20,cd:50,tick:{dur:14,every:1,mul:1.15,one:1,crit:1},text:m=>`A falcon of starlight circles you for 14 seconds. Every second it strikes your target for ${m(1.15)} damage, always as a critical.`}],
   pass:[{id:'keen',name:'Keen eye',text:r=>`${r*3}% more critical chance`,mods:{crit:.03}},{id:'barbed',name:'Barbed heads',text:r=>`Criticals deal ${r*12}% more damage`,mods:{critdmg:.12}},{id:'feet',name:'Light feet',text:r=>`${r*2}% chance to dodge and ${r*2}% faster attacks`,mods:{dodge:.02,haste:.02}}]},
  mage:{name:'Mage',line:'Fire, frost and lightning. Huge hits, thin robes.',school:'spell',res:'Mana',resCol:'#66b4f0',hp:78,hpl:10.5,pow:10,powl:2.2,armor:5,armorl:1.6,swing:2.1,range:'spark',
   abil:[
@@ -44,7 +46,8 @@ const CLASSES={
    {id:'chain',name:'Chain lightning',lvl:6,cost:30,cd:6,mul:1.5,aoe:1,shot:'bolt',text:m=>`Lightning hits every enemy for ${m(1.5)} damage.`},
    {id:'meteor',name:'Meteor',lvl:8,cost:55,cd:15,mul:3.6,aoe:1,shot:'meteor',text:m=>`Drop a meteor on every enemy for ${m(3.6)} damage.`},
    {id:'stasis',name:'Stop time',lvl:45,cost:0,cd:40,text:(m,r)=>`Every enemy freezes for 3 seconds. You regain ${45+r*5} mana and your other spells are ready again.`},
-   {id:'starfall',name:'Starfall',lvl:65,cost:40,cd:32,tick:{dur:6,every:.5,mul:.42},text:m=>`For 6 seconds stars fall on every enemy twice a second for ${m(.42)} damage.`}],
+   {id:'starfall',name:'Starfall',lvl:65,cost:40,cd:32,tick:{dur:6,every:.5,mul:.42},text:m=>`For 6 seconds stars fall on every enemy twice a second for ${m(.42)} damage.`},
+   {id:'blackstar',name:'Black star',lvl:90,cost:45,cd:42,tick:{dur:4,every:.5,mul:.5},text:m=>`A black star holds every enemy in place for 3 seconds and tears at them for ${m(.5)} damage twice a second. Then it bursts for ${m(4)}.`}],
   pass:[{id:'mind',name:'Focused mind',text:r=>`${r*4}% more spell damage`,mods:{spell:.04}},{id:'well',name:'Deep well',text:r=>`Mana refills ${r*12}% faster`,mods:{regen:.12}},{id:'kindling',name:'Kindling',text:r=>`${r*2}% critical chance and ${r*6}% critical damage`,mods:{crit:.02,critdmg:.06}}]},
  warlock:{name:'Warlock',line:'Rots enemies slowly while summoned minions do the biting.',school:'spell',res:'Essence',resCol:'#b98af0',hp:84,hpl:11.5,pow:8.6,powl:1.85,armor:6,armorl:1.8,swing:2.3,range:'shadow',
   abil:[
@@ -54,7 +57,8 @@ const CLASSES={
    {id:'hound',name:'Summon gravehound',lvl:6,cost:40,cd:14,summon:'hound',text:m=>`A bone hound bites for ${m(.7)} damage and draws attacks away from you.`},
    {id:'plague',name:'Plague cloud',lvl:8,cost:45,cd:12,dot:3.4,dur:8,aoe:1,text:m=>`Rot every enemy for ${m(3.4)} damage over 8 seconds.`},
    {id:'rend',name:'Soul rend',lvl:45,cost:30,cd:15,text:(m,r)=>`Every rot, drain and plague on your enemies goes off at once for ${Math.round(125*(1+.14*(Math.max(1,r)-1)))}% of the damage it had left.`},
-   {id:'dread',name:'Dread lord',lvl:65,cost:20,cd:50,tick:{dur:16,every:1.6,mul:1.35},text:m=>`A demon rises behind you for 16 seconds and claws every enemy for ${m(1.35)} damage every 1.6 seconds. Nothing can hurt it.`}],
+   {id:'dread',name:'Dread lord',lvl:65,cost:20,cd:50,tick:{dur:16,every:1.6,mul:1.35},text:m=>`A demon rises behind you for 16 seconds and claws every enemy for ${m(1.35)} damage every 1.6 seconds. Nothing can hurt it.`},
+   {id:'soulgate',name:'Gate of souls',lvl:90,cost:25,cd:48,tick:{dur:12,every:.75,mul:.75,rand:1,leech:.25},text:m=>`A gate opens for 12 seconds. Lost souls rush out and strike a random enemy for ${m(.75)} damage each. You heal for a quarter of it, and damage over time bonuses count.`}],
   pass:[{id:'rot',name:'Lingering rot',text:r=>`Damage over time is ${r*6}% stronger`,mods:{dot:.06}},{id:'bond',name:'Dark bond',text:r=>`Minions have ${r*8}% more damage and health`,mods:{minion:.08}},{id:'hex',name:'Grim harvest',text:r=>`Heal ${r*2}% of your health and gain ${r*3} essence after each kill`,mods:{killheal:.02,killres:3}},{id:'soul',name:'Soul well',text:r=>`You gain essence ${r*12}% faster`,mods:{regen:.12}}]},
  thief:{name:'Thief',line:'Quick daggers, dirty tricks and lighter pockets for everyone else.',school:'phys',res:'Cunning',resCol:'#f0d264',regen:9.5,hp:98,hpl:15,pow:10,powl:2.35,armor:10,armorl:3,swing:1.5,autoMul:.8,range:'melee',crit:.05,
   abil:[
@@ -64,7 +68,8 @@ const CLASSES={
    {id:'smoke',name:'Smoke bomb',lvl:6,cost:20,cd:22,text:(m,r)=>`Dodge ${35+r*5}% more attacks for 6 seconds.`},
    {id:'knives',name:'Fan of knives',lvl:8,cost:40,cd:8,mul:1.6,aoe:1,shot:'knife',text:m=>`Knives hit every enemy for ${m(1.6)} damage.`},
    {id:'shade',name:'Shadow twin',lvl:45,cost:10,cd:26,text:(m,r)=>`For 10 seconds a shadow copies every blow you land for ${40+r*4}% of its damage.`},
-   {id:'deathmark',name:'Death mark',lvl:65,cost:10,cd:30,mul:3,text:(m,r)=>`${m(3)} damage. For 8 seconds every blow you land is a critical, and criticals deal ${r*3}% more.`}],
+   {id:'deathmark',name:'Death mark',lvl:65,cost:10,cd:30,mul:3,text:(m,r)=>`${m(3)} damage. For 8 seconds every blow you land is a critical, and criticals deal ${r*3}% more.`},
+   {id:'stolen',name:'Stolen seconds',lvl:90,cost:25,cd:44,mul:.95,hits:8,text:m=>`Stop every clock in sight. All enemies freeze for 4 seconds while you land 8 stabs of ${m(.95)} damage and empty their pockets.`}],
   pass:[{id:'fingers',name:'Light fingers',text:r=>`Steal a little gold with each kill and find ${r*4}% more loot`,mods:{killgold:1,loot:.04}},{id:'cheap',name:'Cheap shots',text:r=>`${r*2}% more critical chance and ${r*7}% critical damage`,mods:{crit:.02,critdmg:.07}},{id:'nimble',name:'Nimble',text:r=>`${r*2}% chance to dodge and ${r*3}% more damage`,mods:{dodge:.02,phys:.03}}]},
  hunter:{name:'Hunter',line:'A crossbow, a good hat and a wolf that does as it is told.',school:'phys',res:'Instinct',resCol:'#e8a25c',regen:7,hp:94,hpl:14,pow:8,powl:1.7,armor:9,armorl:2.6,swing:2.2,range:'quarrel',crit:.02,
   abil:[
@@ -74,7 +79,8 @@ const CLASSES={
    {id:'blast',name:'Blast bolt',lvl:6,cost:40,cd:8,mul:1.4,aoe:1,shot:'quarrel',text:m=>`An exploding bolt hits every enemy for ${m(1.4)} damage.`},
    {id:'frenzy',name:'Pack howl',lvl:8,cost:20,cd:24,text:(m,r)=>`You and your wolf attack ${35+r*5}% faster for 10 seconds, and the wolf heals by half.`},
    {id:'stampede',name:'Wild stampede',lvl:45,cost:15,cd:18,mul:1.2,hits:3,aoe:1,text:m=>`A whole pack runs through every enemy, three times, for ${m(1.2)} damage each.`},
-   {id:'spiritbear',name:'Spirit bear',lvl:65,cost:30,cd:55,tick:{dur:16,every:2,mul:1.15},text:(m,r)=>`A giant spirit bear fights beside you for 16 seconds. It swipes every enemy for ${m(1.15)} damage every 2 seconds, and you take ${25+r}% less damage.`}],
+   {id:'spiritbear',name:'Spirit bear',lvl:65,cost:30,cd:55,tick:{dur:16,every:2,mul:1.15},text:(m,r)=>`A giant spirit bear fights beside you for 16 seconds. It swipes every enemy for ${m(1.15)} damage every 2 seconds, and you take ${25+r}% less damage.`},
+   {id:'alpha',name:'Great alpha',lvl:90,cost:25,cd:55,text:(m,r)=>`Your wolf returns as a giant for 14 seconds. It can't be hurt, it guards you, and each bite hits every enemy for ${(2.5*(1+.14*(Math.max(1,r)-1))).toFixed(1)} times its damage.`}],
   pass:[{id:'beast',name:'Beast bond',text:r=>`Your wolf has ${r*9}% more damage and health`,mods:{minion:.09}},{id:'steady',name:'Steady aim',text:r=>`${r*3}% more physical damage and ${r}% critical chance`,mods:{phys:.03,crit:.01}},{id:'dressing',name:'Field dressing',text:r=>`You and your wolf heal ${r*2}% of your health after each kill`,mods:{killheal:.02}}]},
  cleric:{name:'Cleric',line:'Heals, shields, and holy light that the undead cannot stand.',school:'spell',res:'Faith',resCol:'#f6e08a',regen:6,hp:96,hpl:13.5,pow:9,powl:2,armor:11,armorl:3,swing:2.1,range:'holy',
   abil:[
@@ -84,7 +90,8 @@ const CLASSES={
    {id:'hallow',name:'Hallowed ground',lvl:6,cost:35,cd:11,dot:2.6,dur:6,aoe:1,leech:.35,text:m=>`Burn every enemy for ${m(2.6)} damage over 6 seconds. You heal for 35% of it.`},
    {id:'judge',name:'Judgment',lvl:8,cost:50,cd:15,mul:2.7,aoe:1,stun:1.6,holy:1,text:m=>`${m(2.7)} damage to every enemy and a 1.6 second stun. 50% more against the undead.`},
    {id:'mercy',name:'Saving grace',lvl:45,cost:10,cd:45,mul:2.6,aoe:1,holy:1,text:m=>`${m(2.6)} holy damage to every enemy. For 20 seconds, a blow that would knock you out heals you to half health instead.`},
-   {id:'dawnwings',name:'Wings of dawn',lvl:65,cost:20,cd:50,text:(m,r)=>`Heal 25% of your health. For 12 seconds you deal ${25+r*6}% more damage and heal 2% of your health every second.`}],
+   {id:'dawnwings',name:'Wings of dawn',lvl:65,cost:20,cd:50,text:(m,r)=>`Heal 25% of your health. For 12 seconds you deal ${25+r*6}% more damage and heal 2% of your health every second.`},
+   {id:'sanctuary',name:'Sanctuary',lvl:90,cost:20,cd:46,text:m=>`Nothing can hurt you for 6 seconds, and you heal 4% of your health every second. Then the light bursts for ${m(6.5)} holy damage to every enemy.`}],
   pass:[{id:'devote',name:'Devotion',text:r=>`${r*4}% more spell damage`,mods:{spell:.04}},{id:'bless',name:'Blessed armor',text:r=>`${r*3}% more health and ${r*5}% more armor`,mods:{hp:.03,armor:.05}},{id:'grace',name:'Grace',text:r=>`Your healing is ${r*8}% stronger and you gain faith ${r*4}% faster`,mods:{heal:.08,regen:.04}}]},
  bard:{name:'Bard',line:'Songs that keep playing, stack up, and end in a very loud finish.',school:'spell',res:'Rhythm',resCol:'#f59ac4',regen:7,hp:92,hpl:13.8,pow:9.2,powl:1.95,armor:10,armorl:3,swing:1.9,range:'note',crit:.02,
   abil:[
@@ -94,7 +101,8 @@ const CLASSES={
    {id:'reel',name:'Lively reel',lvl:6,cost:20,cd:14,song:20,text:(m,r)=>`A song: ${16+r*4}% faster attacks and 20% faster rhythm for 20 seconds.`},
    {id:'finale',name:'Grand finale',lvl:8,cost:50,cd:13,mul:1.7,per:1,aoe:1,text:m=>`${m(1.7)} damage to every enemy, plus ${m(1)} for each song playing.`},
    {id:'anthem',name:'Anthem of heroes',lvl:45,cost:20,cd:14,song:20,text:(m,r)=>`A third song: ${12+r*2}% more critical chance, and you heal 1% of your health every second for 20 seconds.`},
-   {id:'showstopper',name:'Showstopper',lvl:65,cost:30,cd:45,mul:4.4,aoe:1,text:m=>`${m(4.4)} damage to every enemy, and all three of your songs start playing at once.`}],
+   {id:'showstopper',name:'Showstopper',lvl:65,cost:30,cd:45,mul:4.4,aoe:1,text:m=>`${m(4.4)} damage to every enemy, and all three of your songs start playing at once.`},
+   {id:'legend',name:'Song of legends',lvl:90,cost:20,cd:55,text:(m,r)=>`For 16 seconds every damaging song or chord sounds again at ${42+r*3}% strength, and your abilities are ready 30% sooner.`}],
   pass:[{id:'pitch',name:'Perfect pitch',text:r=>`${r*4}% more spell damage`,mods:{spell:.04}},{id:'crowd',name:'Crowd pleaser',text:r=>`${r*2}% more experience and ${r*4}% more loot`,mods:{xp:.02,loot:.04}},{id:'encore',name:'Encore',text:r=>`Songs last ${r*2} seconds longer, and you heal ${r*1.5}% of your health after each kill`,mods:{song:2,killheal:.015}}]},
  monk:{name:'Monk',line:'Fast fists. Build a chain of hits, then spend it on one big blow.',school:'phys',res:'Chi',resCol:'#7fe0c0',regen:8.5,hp:100,hpl:15,pow:9.2,powl:2.05,armor:10,armorl:2.9,swing:1.15,autoMul:.6,chain:1,range:'melee',crit:.03,
   abil:[
@@ -104,7 +112,8 @@ const CLASSES={
    {id:'kick',name:'Whirling kick',lvl:6,cost:30,cd:7,mul:1.4,aoe:1,link:1,text:m=>`Kick every enemy for ${m(1.4)} damage. Adds 1 to your chain.`},
    {id:'fists',name:'Hundred fists',lvl:8,cost:45,cd:12,mul:1.4,per:.95,finish:1,text:m=>`Finisher: ${m(1.4)} damage plus ${m(.95)} for each hit in your chain.`},
    {id:'balance',name:'Perfect balance',lvl:45,cost:0,cd:28,text:(m,r)=>`Your chain fills at once and you gain ${35+r*5} chi. For 8 seconds finishers do not use up your chain.`},
-   {id:'dragonsoul',name:'Dragon soul',lvl:65,cost:30,cd:40,mul:3.2,aoe:1,stun:1.2,text:(m,r)=>`A jade dragon tears through every enemy for ${m(3.2)} damage and a 1.2 second stun. For 8 seconds you attack ${35+r*4}% faster and heal for 10% of your damage.`}],
+   {id:'dragonsoul',name:'Dragon soul',lvl:65,cost:30,cd:40,mul:3.2,aoe:1,stun:1.2,text:(m,r)=>`A jade dragon tears through every enemy for ${m(3.2)} damage and a 1.2 second stun. For 8 seconds you attack ${35+r*4}% faster and heal for 10% of your damage.`},
+   {id:'heaven',name:'Fist of heaven',lvl:90,cost:35,cd:23,mul:3,per:1.6,finish:1,stun:2,splash:.5,text:m=>`Finisher: ${m(3)} damage plus ${m(1.6)} for each hit in your chain, and a 2 second stun. Everyone else takes half.`}],
   pass:[{id:'iron',name:'Iron body',text:r=>`${r*6}% more armor and ${r*1.5}% chance to dodge`,mods:{armor:.06,dodge:.015}},{id:'hands',name:'Quick hands',text:r=>`${r*3}% faster attacks and ${r}% critical chance`,mods:{haste:.03,crit:.01}},{id:'momentum',name:'Momentum',text:r=>`Each hit in your chain adds ${r}% damage`,mods:{chain:.01}}]}
 };
 // At level 30 every hero picks one of two paths. mods join the hero's own, boost makes single abilities stronger, cd shortens a cooldown.
@@ -278,12 +287,19 @@ const PETS={
  pebble:{name:'Pebble',egg:2,mods:{guard:.05},text:x=>`Take ${x(.05)} less damage`},ghostling:{name:'Ghostling',egg:2,mods:{crit:.04},text:x=>`${x(.04)} more critical chance`},
  dragonet:{name:'Dragonet',egg:3,mods:{dmg:.07},text:x=>`${x(.07)} more damage`},starling:{name:'Star spirit',egg:3,mods:{dmg:.03,xp:.06,loot:.06},text:x=>`${x(.03)} more damage, ${x(.06)} more experience and ${x(.06)} more loot`}};
 const petMul=n=>1+.25*(Math.min(PET_MAX,Math.max(1,n))-1);
+// ---------- rebirth: at level 100, with the Dawnbringer beaten, a hero walks through the Moss Gate and starts a new life as anybody ----------
+const REBORN_POINTS=3,BLESS_MAX=5,BLESS={
+ might:{name:'Might',text:n=>`${n*6}% more damage`,mods:{dmg:.06}},stone:{name:'Endurance',text:n=>`${n*6}% more health and ${n*4}% more armor`,mods:{hp:.06,armor:.04}},wisdom:{name:'Wisdom',text:n=>`${n*20}% more experience`,mods:{xp:.2}},
+ fortune:{name:'Fortune',text:n=>`${n*8}% more loot and ${n*8}% better prices`,mods:{loot:.08,sell:.08}},swift:{name:'Swiftness',text:n=>`${n*3}% faster attacks and ${n}% chance to dodge`,mods:{haste:.03,dodge:.01}},flow:{name:'Spirit',text:n=>`${n*8}% more {res}, and you rest ${n*10}% faster`,mods:{regen:.08,rest:.1}},
+ memory:{name:'Memory',text:n=>`Every new life starts at level ${1+n*5}`,mods:{}},heir:{name:'Inheritance',text:n=>`Your old gear comes back at level ${80-n*10}`,mods:{}}};
+const TALES=typeof STORIES!=='undefined'?STORIES:require('./story.js'),TALE_LVL=4;
 const TOWER_OPEN=30,TOWER_PACKS=3,STAR_MAX=10,MASTER=200;
 const ELITE_ODDS=.03,BAG_START=12,BAG_MAX=32,OFFLINE_CAP=8*3600,GEAR_TOP=100;
 
 // What each achievement counts, how much is needed and what it pays. V is the village, shared by every hero.
 const sumOf=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
 const ACHIEVEMENTS=[
+ {id:'r1',name:'Through the gate',text:'Be born again',n:1,get:V=>V.born,gold:1e6},{id:'r3',name:'Old soul',text:'Be born again 3 times with one hero',n:3,get:V=>V.born,gold:5e6},{id:'t1',name:'A good listener',text:'Finish a tale',n:1,get:V=>V.tales,gold:1000},{id:'t10',name:'Ten friends, one door',text:'Finish all ten tales with one hero',n:10,get:V=>V.tales,gold:2e6},{id:'t20',name:'Every ending',text:'Collect all 20 keepsakes with one hero',n:20,get:V=>V.tales,gold:1e7},
  {id:'l100',name:'Beyond the clouds',text:'Reach level 100',n:100,get:V=>V.lvl,gold:3e6},{id:'g1',name:'Bigger they are',text:'Beat a weekly giant',n:1,get:V=>sumOf(V.giants),gold:2e3},{id:'g6',name:'Harder they fall',text:'Beat all six giants',n:6,get:V=>Object.keys(V.giants||{}).length,gold:1e6},{id:'p1',name:'It followed me home',text:'Hatch a pet',n:1,get:V=>sumOf(V.pets),gold:500},{id:'p12',name:'Full house',text:'Hatch every kind of pet',n:12,get:V=>Object.keys(V.pets||{}).length,gold:1e6},
  {id:'l10',name:'Finding your feet',text:'Reach level 10',n:10,get:V=>V.lvl,gold:300},{id:'l25',name:'Seasoned',text:'Reach level 25',n:25,get:V=>V.lvl,gold:3000},{id:'l50',name:'Renowned',text:'Reach level 50',n:50,get:V=>V.lvl,gold:4e4},{id:'l80',name:'Living legend',text:'Reach level 80',n:80,get:V=>V.lvl,gold:5e5},
  {id:'k100',name:'Pest control',text:'Beat 100 monsters',n:100,get:V=>sumOf(V.book),gold:150},{id:'k1k',name:'Monster hunter',text:'Beat 1,000 monsters',n:1000,get:V=>sumOf(V.book),gold:3000},{id:'k10k',name:'Scourge of the wilds',text:'Beat 10,000 monsters',n:10000,get:V=>sumOf(V.book),gold:3e5},
@@ -298,7 +314,7 @@ const ACHIEVEMENTS=[
 const Engine=(()=>{
  let G=null,F=null,S=null,muted=false,uid=1;const subs=[];
  // the village: upgrades, monster book and records, kept apart from the heroes
- const blank=()=>({v:1,up:{},book:{},boss:{},ach:{},cls:{},lvl:0,tower:0,set:0,sharp:0,days:0,star:0,giants:{},pets:{},eggs:{},used:{},nest:0,hatched:0,warm:0});let V=blank();
+ const blank=()=>({v:1,up:{},book:{},boss:{},ach:{},cls:{},lvl:0,tower:0,set:0,sharp:0,days:0,star:0,giants:{},pets:{},eggs:{},used:{},nest:0,hatched:0,warm:0,born:0,tales:0});let V=blank();
  const best=(k,n)=>{if(n>(V[k]||0))V[k]=n};
  // two copies of a village are joined by keeping the higher number everywhere
  const joinV=(a,b)=>{const o={...a};for(const k in b)o[k]=typeof b[k]==='object'&&b[k]?joinV(o[k]||{},b[k]):typeof b[k]==='number'?Math.max(+o[k]||0,b[k]):o[k]===undefined?b[k]:o[k];return o};
@@ -348,14 +364,15 @@ const Engine=(()=>{
  }
 
  // ---------- derived stats ----------
+ const lives=h=>{h.born=h.born||0;h.souls=h.souls||0;h.bless=h.bless||{};h.tale=h.tale||{};h.tokens=h.tokens||{};return h},token=k=>(TALES[k.slice(0,-1)]||{end:{}}).end[k.slice(-1)];
  function derive(){
   const c=cls(),m={xp:0,hp:0,armor:0,haste:0,dodge:0,phys:0,spell:0,dmg:0,sell:0,loot:0,leech:0,dot:0,potion:0,rest:0,crit:0,critdmg:0,regen:0,minion:0,killheal:0,killres:0,killgold:0,heal:0,song:0,chain:0,breath:0,opener:0,guard:0};
   const add=(o,n=1)=>{for(const k in o)m[k]+=o[k]*n};
   add(RACES[G.race].mods);for(const p of c.pass)add(p.mods,rank(p.id));if(path())add(path().mods);if(!solo)for(const a of allies)if(a.perk)add(a.perk);
   for(const k in VILLAGE)if(VILLAGE[k].mod)m[VILLAGE[k].mod]+=VILLAGE[k].per*(V.up[k]||0);
-  {const t=Object.keys(V.giants||{}).length*.02;m.dmg+=t;m.hp+=t}if(PETS[G.pet]&&V.pets[G.pet])add(PETS[G.pet].mods,petMul(V.pets[G.pet]));const st=Math.min(STAR_MAX,G.star||0);m.dmg+=.05*st;m.hp+=.05*st;m.xp+=.2*st;
+  {const t=Object.keys(V.giants||{}).length*.02;m.dmg+=t;m.hp+=t}if(PETS[G.pet]&&V.pets[G.pet])add(PETS[G.pet].mods,petMul(V.pets[G.pet]));const st=Math.min(STAR_MAX,G.star||0);m.dmg+=.05*st;m.hp+=.05*st;m.xp+=.2*st;for(const k in BLESS)if(G.bless[k])add(BLESS[k].mods,G.bless[k]);for(const k in G.tokens){const q=token(k);if(q)add(q.mods)}
   const n={};for(const i of Object.values(G.gear))if(i&&i.set&&SETS[i.set])n[i.set]=(n[i.set]||0)+1;for(const k in n){if(n[k]>1)add(SETS[k].two);if(n[k]>3)add(SETS[k].four);best('set',n[k])}
-  best('sharp',Object.values(G.gear).filter(i=>i&&i.plus>=5).length);best('lvl',G.lvl);best('star',G.star||0);if(!(V.cls[G.cls]>=G.lvl))V.cls[G.cls]=G.lvl;
+  best('sharp',Object.values(G.gear).filter(i=>i&&i.plus>=5).length);best('lvl',G.lvl);best('star',G.star||0);best('born',G.born||0);best('tales',Object.keys(G.tokens).length);if(!(V.cls[G.cls]>=G.lvl))V.cls[G.cls]=G.lvl;
   const eq=k=>Object.values(G.gear).reduce((s,i)=>s+stat(i,k),0),l=G.lvl-1;
   S=m;S.sets=n;
   S.maxhp=Math.round((c.hp+c.hpl*l+eq('hp'))*(1+m.hp));
@@ -368,34 +385,34 @@ const Engine=(()=>{
   G.hp=Math.min(G.hp,S.maxhp);return S;
  }
  const reduce=(a,lv)=>a/(a+45+lv*14);
- const boost=()=>(1+(buff('shout')?.2+.05*rank('shout'):0))*(G.elix.might>0?1.2:1)*(buff('march')?1.15+.03*rank('march'):1)*(buff('laststand')?1.3+.06*rank('laststand'):1)*(buff('dawnwings')?1.25+.06*rank('dawnwings'):1)*(1+F.chain*S.chain);
+ const boost=()=>(1+(buff('shout')?.2+.05*rank('shout'):0))*(G.elix.might>0?1.2:1)*(buff('march')?1.15+.03*rank('march'):1)*(buff('laststand')?1.3+.06*rank('laststand'):1)*(buff('dawnwings')?1.25+.06*rank('dawnwings'):1)*(buff('titan')?1.35+.05*rank('titan'):1)*(1+F.chain*S.chain);
  const buff=k=>F.buffs[k]>0;
- const guarded=()=>(buff('laststand')?.5-.02*rank('laststand'):1)*(buff('spiritbear')?.75-.01*rank('spiritbear'):1)*(1-S.guard);
+ const guarded=()=>(buff('titan')?.8:1)*(buff('laststand')?.5-.02*rank('laststand'):1)*(buff('spiritbear')?.75-.01*rank('spiritbear'):1)*(1-S.guard);
  const rankMul=id=>(1+.14*(Math.max(1,rank(id))-1))*(path()?.boost?.[id]||1),cdOf=a=>a.cd-(path()?.cd?.[a.id]||0);
 
  // ---------- setup ----------
  function create(o){party=[];allies=[];
-  G={v:1,id:Math.random().toString(36).slice(2,10),name:o.name,race:o.race,cls:o.cls,lvl:1,xp:0,gold:15,hp:1,res:o.cls==='warrior'?0:100,points:o.race==='human'?1:0,ranks:{},gear:{},bag:[],mats:{},pots:{potion:3,might:0,wisdom:0,clarity:0},elix:{might:0,wisdom:0,clarity:0},path:'',party:[],keep:[],pet:'',giant:null,
+  G={v:1,id:Math.random().toString(36).slice(2,10),name:o.name,race:o.race,cls:o.cls,lvl:1,xp:0,gold:15,hp:1,res:o.cls==='warrior'?0:100,points:o.race==='human'?1:0,ranks:{},gear:{},bag:[],mats:{},pots:{potion:3,might:0,wisdom:0,clarity:0},elix:{might:0,wisdom:0,clarity:0},path:'',party:[],keep:[],pet:'',giant:null,born:0,souls:0,bless:{},tale:{},tokens:{},
    bagMax:BAG_START,mule:false,kills:Object.fromEntries(GROUNDS.map(g=>[g.id,0])),elites:{},ground:'chicken',place:'town',auto:{},autoAll:true,autoPot:true,stock:null,restock:0,played:0,falls:0,speed:1,star:0,past:{},tower:{best:0,at:0},day:null,pets:{},savedAt:Date.now()};
   G.gear.weapon=gear(1,0,'weapon');for(const a of cls().abil)G.auto[a.id]=true;
   learn();boot();G.hp=S.maxhp;return G;
  }
  function learn(){for(const a of known())if(!G.ranks[a.id]){G.ranks[a.id]=1;if(G.lvl>1)emit('learn',{a})}}
- function boot(){F={phase:G.place==='town'?'town':'seek',t:1,foes:[],minions:[],cds:{},buffs:{},atk:1,gcd:0,shield:0,tgt:null,streak:0,potcd:0,poison:null,burn:null,spores:[],held:0,careful:0,chain:0,fire:6,fresh:true,tally:null};derive();muster(true);if(!G.stock)restock()}
+ function boot(){F={phase:G.place==='town'?'town':'seek',t:1,foes:[],minions:[],cds:{},buffs:{},atk:1,gcd:0,shield:0,tgt:null,streak:0,potcd:0,poison:null,burn:null,spores:[],beats:{},encore:[],over:'',held:0,careful:0,chain:0,fire:6,fresh:true,tally:null};derive();muster(true);if(!G.stock)restock()}
  function load(g){party=[];allies=[];G=renamed(g);
   for(const o of[G.pots,G.elix])o.clarity=o.clarity||0;
   for(const x of GROUNDS)G.kills[x.id]=G.kills[x.id]||0; // heroes saved before an area existed
   for(const a of cls().abil)if(G.auto[a.id]===undefined)G.auto[a.id]=true;
-  G.star=G.star||0;G.past=G.past||{};G.tower=G.tower||{best:0,at:0};G.pets=G.pets||{};G.path=G.path||'';G.party=G.party||[];G.keep=G.keep||[];G.pet=G.pet||'';if(G.place==='giant')G.place='wild';if(G.place==='tower'&&!G.tower.at)G.place='wild';
+  G.star=G.star||0;G.past=G.past||{};G.tower=G.tower||{best:0,at:0};G.pets=G.pets||{};G.path=G.path||'';G.party=G.party||[];G.keep=G.keep||[];G.pet=G.pet||'';lives(G);if(G.place==='giant')G.place='wild';if(G.place==='tower'&&!G.tower.at)G.place='wild';
   learn();boot();return G}
 
  // ---------- the party ----------
  // a hero's own numbers, worked out with the same rules, then brought down to no more than 3 levels above the leader
  function muster(fresh){
   const was=new Map(allies.map(a=>[a.id,a])),out=[];
-  for(const h of party){const g=G,s=S;let q;solo=true;G=h;h.ranks=h.ranks||{};const hp=h.hp;try{derive();q=S}finally{h.hp=hp;G=g;S=s;solo=false}
+  for(const h of party){const g=G,s=S;let q;solo=true;G=lives(h);h.ranks=h.ranks||{};const hp=h.hp;try{derive();q=S}finally{h.hp=hp;G=g;S=s;solo=false}
    const c=CLASSES[h.cls],A=ALLY[h.cls],L=Math.min(h.lvl,G.lvl+3),down=(b,l)=>(b+l*(L-1))/(b+l*(h.lvl-1)),sk=c.abil.slice(0,5).reduce((n,a)=>n+Math.max(0,(h.ranks[a.id]||1)-1),0)/5,o=was.get(h.id);
-   const max=Math.round(q.maxhp*down(c.hp,c.hpl)),a={id:h.id,h,name:h.name,race:h.race,cls:h.cls,lvl:L,max,power:q.power*down(c.pow,c.powl),arm:q.armorv*down(c.armor,c.armorl),crit:q.critv,critm:q.critm,haste:q.hastev,dodge:q.dodge,xp:q.xp,guard:(A.guard||1)*(1-q.guard),heal:q.heal,skill:(1+.14*sk)*(L>=65?1.5:L>=45?1.28:L>=30?1.12:1),perk:A.perk,t:rnd(.4,c.swing),s:rnd(1,A.every)};
+   const max=Math.round(q.maxhp*down(c.hp,c.hpl)),a={id:h.id,h,name:h.name,race:h.race,cls:h.cls,lvl:L,max,power:q.power*down(c.pow,c.powl),arm:q.armorv*down(c.armor,c.armorl),crit:q.critv,critm:q.critm,haste:q.hastev,dodge:q.dodge,xp:q.xp,guard:(A.guard||1)*(1-q.guard),heal:q.heal,skill:(1+.14*sk)*(L>=90?1.75:L>=65?1.5:L>=45?1.28:L>=30?1.12:1),perk:A.perk,t:rnd(.4,c.swing),s:rnd(1,A.every)};
    a.hp=o&&!fresh?Math.min(max,o.hp/o.max*max):max;if(o){a.t=o.t;a.s=o.s}out.push(a)}
   allies=out;F.allies=allies;derive();if(allies.length)best('party',allies.length+1)}
  // how much the party adds compared with the hero alone; monsters toughen up to match, but not by all of it
@@ -427,9 +444,10 @@ const Engine=(()=>{
  function hurtFoe(f,mul,o={}){
   if(f.hp<=0)return 0;if(f.down>0){emit('miss',{f});return 0}
   if(f.fake){emit('hit',{f,a:Math.max(1,(o.ally||S).power*mul*rnd(.9,1.1)),by:o.by,dot:o.dot,ally:o.ally});if(++f.pops>1){f.hp=0;f.dead=true;emit('poof',{f})}return 0}
+  if(buff('titan')&&!o.dot&&!o.ally&&!o.echo&&!o.aoe){for(const x of alive())if(x!==f&&!(x.down>0))hurtFoe(x,mul*.5,{by:'titan',echo:1});if(F.phase!=='fight'||f.hp<=0)return 0}
   if(F.fresh&&!o.dot&&!o.ally){F.fresh=false;if(S.opener){mul*=1+S.opener;emit('opener',{f})}}
   if(o.holy&&(UNDEAD.includes(f.kind)||f.kind==='leviathan'))mul*=1.5;
-  const al=o.ally;let a=al?al.power*mul*rnd(.92,1.08):S.power*mul*boost()*(o.manual?1.2:1)*rnd(.92,1.08);const cc=al?al.crit:S.critv+((buff('eagle')?.25+.05*rank('eagle'):0)+(buff('anthem')?.12+.02*rank('anthem'):0)),crit=!o.dot&&(!al&&buff('deathmark')||Math.random()<cc);
+  const al=o.ally;let a=al?al.power*mul*rnd(.92,1.08):S.power*mul*boost()*(o.manual?1.2:1)*rnd(.92,1.08);const cc=al?al.crit:S.critv+((buff('eagle')?.25+.05*rank('eagle'):0)+(buff('anthem')?.12+.02*rank('anthem'):0)),crit=!o.dot&&(o.crit||!al&&buff('deathmark')||Math.random()<cc);
   if((V.book[f.kind]||0)>=MASTER)a*=1.05;if(crit)a*=al?al.critm:S.critm*(buff('deathmark')?1+.03*rank('deathmark'):1);const kl=al?CLASSES[al.cls]:cls();if(kl.school==='phys')a*=1-reduce(f.arm,G.lvl);
   if(f.faded>0&&!(o.dot&&!MINIONS[o.by]))a*=.25;if(f.shut>0)a*=.25;if(F.inked>0&&!al&&!o.dot&&Math.random()<.35){emit('miss',{f,ink:1});return 0}
   if(f.up>0&&!o.dot&&kl.range==='melee')a*=.4;
@@ -464,7 +482,7 @@ const Engine=(()=>{
   if(g.avenge)for(const x of F.foes)if(x!==f&&x.hp>0){x.rage=(x.rage||0)+1;x.dmg*=1+g.avenge;emit('avenge',{f:x})}
   if(f.giant){felled(f);return}
   f.hp=0;f.dead=true;for(const x of F.foes)if(x.fake&&x.hp>0){x.hp=0;x.dead=true;emit('poof',{f:x})}
-  const up=G.place==='tower';if(!f.small){if(up)G.past[f.kind]=(G.past[f.kind]||0)+1;else G.kills[f.kind]++;V.book[f.kind]=(V.book[f.kind]||0)+1;if(V.book[f.kind]===MASTER)emit('master',{g});tally('kills',1);quest('kill',f.kind)}
+  const up=G.place==='tower';if(!f.small){if(up)G.past[f.kind]=(G.past[f.kind]||0)+1;else G.kills[f.kind]++;told('kill',f.kind);V.book[f.kind]=(V.book[f.kind]||0)+1;if(V.book[f.kind]===MASTER)emit('master',{g});tally('kills',1);quest('kill',f.kind)}
   if(S.killheal)mend(S.killheal*S.maxhp);if(S.killres)gain(S.killres);
   if(rank('dressing'))for(const m of F.minions)m.hp=Math.min(m.max,m.hp+S.killheal*S.maxhp);
   if(S.killgold){const n=Math.max(1,Math.round(S.killgold*f.lvl*.35*rnd(.6,1.4)));G.gold+=n;tally('gold',n);emit('steal',{n,f})}
@@ -476,7 +494,7 @@ const Engine=(()=>{
   if(f.loot){G.pots.potion+=f.loot;emit('returned',{f,n:f.loot});f.loot=0}
   if(g.spore)F.spores.push({t:.7,a:f.dmg*g.spore,f});
   if(!f.small&&!up)for(const[id,p]of g.drops)if(Math.random()<p*luck*(f.elite?2:1))mat(id);
-  if(f.elite){G.elites[f.kind]=(G.elites[f.kind]||0)+1;V.boss[f.kind]=(V.boss[f.kind]||0)+1;quest('boss');if(g.elite.item)mat(g.elite.item);found(gear(Math.min(GEAR_TOP,f.lvl+1),Math.max(up?2:1,rollRar(1)),0,up||Math.random()<.35));emit('elite',{f,g});if(G.lvl>=8&&Math.random()<.12)egg()}
+  if(f.elite){G.elites[f.kind]=(G.elites[f.kind]||0)+1;V.boss[f.kind]=(V.boss[f.kind]||0)+1;quest('boss');told('boss',f.kind);if(g.elite.item)mat(g.elite.item);found(gear(Math.min(GEAR_TOP,f.lvl+1),Math.max(up?2:1,rollRar(1)),0,up||Math.random()<.35));emit('elite',{f,g});if(G.lvl>=8&&Math.random()<.12)egg()}
   else if(!f.small&&Math.random()<(up?.12:g.gear)*luck)found(gear(Math.min(GEAR_TOP,f.lvl),rollRar(S.loot*.3)));
   const n=GROUNDS[GROUNDS.indexOf(g)+1];if(n&&!up&&!f.small&&G.kills[f.kind]===n.need)emit('unlock',{g:n});
   getXp(x);if(G.lvl!==F.pl){F.pl=G.lvl;if(allies.length)F.regroup=true}
@@ -487,14 +505,15 @@ const Engine=(()=>{
  function getXp(x){
   if(G.lvl>=LEVEL_CAP){G.xp=0;return}
   tally('xp',x);G.xp+=x;
-  while(G.lvl<LEVEL_CAP&&G.xp>=need(G.lvl)){G.xp-=need(G.lvl);G.lvl++;G.points++;tally('levels',1);derive();G.hp=S.maxhp;learn();quest('level');emit('level',{lvl:G.lvl});if(G.lvl===JOURNEY_LVL&&G.vault)openVault()}
+  while(G.lvl<LEVEL_CAP&&G.xp>=need(G.lvl)){G.xp-=need(G.lvl);G.lvl++;G.points++;tally('levels',1);derive();G.hp=S.maxhp;learn();quest('level');emit('level',{lvl:G.lvl});if(G.vault&&G.lvl>=vaultLvl())openVault()}
   if(G.lvl>=LEVEL_CAP)G.xp=0;
  }
  function hurtMe(f,a){
   // companions and minions can draw the hit
   if(allies.length&&allyHurt(f,a))return false;
-  const ms=F.minions.filter(m=>m.hp>0&&!(m.away>0)),pull=ms.reduce((s,m)=>s+m.pull,0);
+  const ms=F.minions.filter(m=>m.hp>0&&!(m.away>0)),big=buff('alpha')&&ms.find(m=>m.kind==='wolf'),pull=ms.reduce((s,m)=>s+m.pull,0)+(big?.3:0);if(big&&Math.random()<pull){emit('soak');return}
   if(Math.random()<pull){const m=ms.length>1&&Math.random()<.3?ms.find(x=>x.kind==='imp')||ms[0]:ms.find(x=>x.kind!=='imp')||ms[0];m.hp-=a*.8;emit('minionHurt',{m,a:a*.8});if(m.hp<=0){F.minions=F.minions.filter(x=>x!==m);emit('minionGone',{m})}return}
+  if(buff('sanctuary')){emit('soak');return}
   if(Math.random()<S.dodge+(buff('smoke')?.35+.05*rank('smoke'):0)){emit('dodge');return}
   a*=(1-reduce(S.armorv,f.lvl))*guarded();
   if(F.shield>0){const s=Math.min(F.shield,a);F.shield-=s;a-=s;if(a<=0){emit('soak');return}}
@@ -510,7 +529,7 @@ const Engine=(()=>{
   if(G.hp<=0)down(f);return true;
  }
   // damage that cannot be dodged or pushed onto a pet, only blocked and shielded
- function scald(f,a){a*=guarded();if(F.shield>0){const s=Math.min(F.shield,a);F.shield-=s;a-=s}G.hp-=a;if(G.hp<=0)down(f)}
+ function scald(f,a){if(buff('sanctuary')){emit('soak');return}a*=guarded();if(F.shield>0){const s=Math.min(F.shield,a);F.shield-=s;a-=s}G.hp-=a;if(G.hp<=0)down(f)}
  function down(f){ // Saving grace catches one knockout
   if(buff('mercy')){F.buffs.mercy=0;G.hp=S.maxhp*.5;emit('mercy');return false}
   fall(f);return true;
@@ -554,6 +573,11 @@ const Engine=(()=>{
    case'mercy':return G.hp<S.maxhp*.65||t.hp>S.power*12;
    case'anthem':return!buff('anthem')&&(t.hp>S.power*2||n>1);
    case'cleave':return n>1||G.res>75;
+   case'titan':return n>1&&alive().reduce((q,f)=>q+f.hp,0)>S.power*8||t.hp>S.power*10;
+   case'falcon':case'soulgate':case'alpha':case'legend':case'stolen':return t.hp>S.power*5||n>1;
+   case'blackstar':if(slams())return t.wind>0;return n>1||t.hp>S.power*6;
+   case'sanctuary':return G.hp<S.maxhp*.6||t.hp>S.power*8||n>1;
+   case'heaven':return F.chain>=CHAIN_MAX&&(t.hp>S.power*4||n>1);
    case'shout':return t.hp>S.power*3||n>1;
    case'aimed':return t.hp>S.power;
    case'trap':return t.hp>S.power*3;
@@ -586,10 +610,10 @@ const Engine=(()=>{
   }return true;
  }
  const owed=f=>Object.values(f.dots).filter(d=>!d.ally).reduce((s,d)=>s+d.mul*Math.max(0,Math.ceil(d.left)),0); // damage still to come from rots
- const ORDER=['execute','laststand','mercy','dawnwings','showstopper','dread','spiritbear','starfall','deathmark','dragonsoul','comet','light','calm','shout','march','reel','anthem','balance','shade','storm','quake','stampede','rend','eagle','frenzy','smoke','aegis','stasis','judge','lull','finale','fists','hallow','palm','wolf','hound','imp','ward','nova','meteor','plague','siphon','blight','venom','cleave','volley','chain','knives','blast','command','backstab','bolt','cuts','kick','smite','chord','flurry','trap','bash','aimed','twin','heavy','firebolt'];
+ const ORDER=['sanctuary','titan','legend','blackstar','stolen','soulgate','falcon','alpha','execute','laststand','mercy','dawnwings','showstopper','dread','spiritbear','starfall','deathmark','dragonsoul','comet','light','calm','shout','march','reel','anthem','balance','shade','storm','quake','stampede','rend','eagle','frenzy','smoke','aegis','stasis','judge','lull','finale','heaven','fists','hallow','palm','wolf','hound','imp','ward','nova','meteor','plague','siphon','blight','venom','cleave','volley','chain','knives','blast','command','backstab','bolt','cuts','kick','smite','chord','flurry','trap','bash','aimed','twin','heavy','firebolt'];
  function cast(id,manual){
   const a=abil(id);if(!a||!usable(a))return false;
-  const t=target(),k=rankMul(id),o={manual,by:id};gain(-a.cost);F.cds[id]=cdOf(a);F.gcd=.9;
+  const t=target(),k=rankMul(id),o={manual,by:id,aoe:a.aoe};gain(-a.cost);F.cds[id]=cdOf(a);F.gcd=.9;
   const list=a.aoe?alive():t?[t]:[];emit('cast',{a,list,manual});
   if(id==='shout'){F.buffs.shout=10;gain(25)}
   else if(id==='eagle')F.buffs.eagle=8;
@@ -600,7 +624,11 @@ const Engine=(()=>{
   else if(id==='stasis'){gain(45+5*rank(id));for(const f of alive())if(!(f.down>0))f.stun=Math.max(f.stun,3);for(const q in F.cds)if(q!=='stasis')F.cds[q]=0}
   else if(id==='laststand'){F.buffs.laststand=10;mend(S.maxhp*.25*(manual?1.2:1),true)}
   else if(id==='dawnwings'){F.buffs.dawnwings=12;mend(S.maxhp*.25*(1+S.heal)*(manual?1.2:1),true)}
-  else if(a.tick){F.buffs[id]=a.tick.dur;F.beat=a.tick.every*.6}
+  else if(a.tick){F.buffs[id]=a.tick.dur;F.beats[id]=a.tick.every*.6;if(id==='blackstar')for(const f of alive())if(!(f.down>0))f.stun=Math.max(f.stun,3)}
+  else if(id==='titan'||id==='legend')F.buffs[id]=id==='titan'?14:16;
+  else if(id==='sanctuary')F.buffs.sanctuary=6;
+  else if(id==='alpha'){F.buffs.alpha=14;let m=F.minions.find(x=>x.kind==='wolf');if(!m){const q=MINIONS.wolf,mm=1+S.minion;m={id:uid++,kind:'wolf',max:S.maxhp*q.hp*mm*rankMul('wolf'),t:.6,spd:q.spd,mul:q.mul*mm*rankMul('wolf'),pull:q.pull};F.minions.push(m);emit('summon',{m})}m.hp=m.max;m.away=0;m.t=Math.min(m.t,.6)}
+  else if(id==='stolen'){for(const f of alive())if(!(f.down>0))f.stun=Math.max(f.stun,4);const g=Math.max(1,Math.round(fights(1)));G.gold+=g;tally('gold',g);for(let i=0;i<a.hits;i++){const q=target();if(!q||q.down>0)break;hurtFoe(q,a.mul*k,o);if(F.phase!=='fight')break}}
   else if(id==='rend'){for(const f of alive()){const q=owed(f);f.dots=Object.fromEntries(Object.entries(f.dots).filter(x=>x[1].ally));if(q>0)hurtFoe(f,q*1.25*k*(manual?1.2:1),{dot:1,by:'rend'})}}
   else if(id==='frenzy'){F.buffs.frenzy=10;for(const m of F.minions)m.hp=Math.min(m.max,m.hp+m.max*.5)}
   else if(a.shield||id==='ward')F.shield=S.power*(a.shield||3)*k*(manual?1.2:1)*(1+S.heal);
@@ -613,7 +641,7 @@ const Engine=(()=>{
    for(const f of l)f.dots[id]={left:a.dur,tick:1,mul:a.dot*k/a.dur*(1+S.dot)*(manual?1.2:1),leech:a.leech||0};
   }else{const spent=F.chain,more=a.finish?a.per*spent:a.per?a.per*SONGS.filter(buff).length:0;o.holy=a.holy;if(id==='mercy')F.buffs.mercy=20;if(id==='deathmark')F.buffs.deathmark=8;if(id==='dragonsoul')F.buffs.dragonsoul=8;if(id==='showstopper')for(const q of SONGS)F.buffs[q]=20+S.song;if(a.finish){if(!buff('balance'))F.chain=0;emit('finish',{n:spent,a,list})}
    for(const f of list){for(let i=0;i<(a.hits||1);i++)hurtFoe(f,(a.mul+more)*k*(a.pet?1+S.minion:1)*(a.fresh&&f.hp>f.max*.8?a.fresh:1),o);if(f.hp>0){if(a.stun)f.stun=Math.max(f.stun,a.stun);if(a.slow)f.slow=a.slow}}
-   if(a.splash)for(const f of alive())if(f!==t&&!(f.down>0))hurtFoe(f,a.mul*a.splash*k,o)}
+   if(a.splash)for(const f of alive())if(f!==t&&!(f.down>0))hurtFoe(f,(a.mul+more)*a.splash*k,o);if(buff('legend'))F.encore.push({t:.45,id,m:(a.mul+more)*k*(a.hits||1)*(.42+.03*rank('legend')),aoe:a.aoe})}
   if(a.link)F.chain=Math.min(CHAIN_MAX,F.chain+a.link);
   return true;
  }
@@ -695,25 +723,52 @@ const Engine=(()=>{
 
  // ---------- a new journey ----------
  const canJourney=()=>G.lvl>=JOURNEY_LVL&&!!G.elites.dragon;
- function newJourney(){
-  if(!canJourney())return false;party=[];allies=[];for(const k in G.kills){G.past[k]=(G.past[k]||0)+G.kills[k];G.kills[k]=0}
-  G.star++;G.vault=[...Object.values(G.gear).filter(Boolean),...(G.vault||[])];G.elites={};G.lvl=1;G.xp=0;G.path='';G.points=G.race==='human'?1:0;G.ranks={};G.gear={};G.bag=[];G.ground='chicken';G.place='town';G.tower={best:0,at:0};G.day=null;G.stock=null;
-  G.gear.weapon=gear(1,1,'weapon');learn();boot();G.hp=S.maxhp;return true}
- // gear left in the chest comes back at level 80
+ const vaultLvl=()=>JOURNEY_LVL-10*(G.bless.heir||0);
+ // a new start: worn gear goes into the chest, whatever is in the bag is sold
+ function restart(){
+  party=[];allies=[];for(const k in G.kills){G.past[k]=(G.past[k]||0)+G.kills[k];G.kills[k]=0}G.gold+=G.bag.reduce((n,x)=>n+price(x),0);
+  G.star++;G.vault=[...Object.values(G.gear).filter(Boolean),...(G.vault||[])];G.elites={};G.lvl=1;G.xp=0;G.path='';G.points=G.race==='human'?1:0;G.ranks={};G.gear={};G.bag=[];G.ground='chicken';G.place='town';G.tower={best:0,at:0};G.day=null;G.stock=null;G.tale={};
+  G.gear.weapon=gear(1,1,'weapon');remember();learn();boot();G.hp=S.maxhp;return true}
+ function newJourney(){return canJourney()&&restart()}
+ // ---------- through the Moss Gate ----------
+ const canRebirth=()=>G.lvl>=LEVEL_CAP&&!!G.elites.phoenix;
+ function rebirth(race,c,name){
+  if(!canRebirth()||!RACES[race]||!CLASSES[c])return false;const was=G.cls;G.vault=[...Object.values(G.gear).filter(Boolean),...(G.vault||[])];G.gear={};
+  if(c!==was){G.vault=G.vault.map(it=>refit(it,was,c));G.auto={};for(const a of CLASSES[c].abil)G.auto[a.id]=true}
+  G.race=race;G.cls=c;if(name)G.name=name;G.born++;G.souls+=REBORN_POINTS;restart();G.res=c==='warrior'?0:100;return true}
+ // the same piece in the new class's fashion: only its name changes
+ function refit(it,a,b){const A=NOUN[a][it.slot],B=NOUN[b][it.slot];if(!A||!B)return it;let i=-1;A.forEach((n,j)=>{if(it.name.startsWith(n)&&(i<0||n.length>A[i].length))i=j});return i<0?it:{...it,name:B[i]+it.name.slice(A[i].length)}}
+ // the blessing of Memory lifts a young hero at once
+ function remember(){const l=1+5*(G.bless.memory||0);if(G.lvl>=l)return;G.points+=l-G.lvl;G.lvl=l;G.xp=0;
+  GROUNDS.forEach((g,i)=>{if(i&&g.lv[0]<l)G.kills[GROUNDS[i-1].id]=Math.max(G.kills[GROUNDS[i-1].id],g.need)});
+  derive();for(const q in SLOTS)if(!G.gear[q]||G.gear[q].ilvl<l-4)G.gear[q]=gear(l,1,q);if(G.vault&&G.lvl>=vaultLvl())openVault()}
+ function bless(k){if(!BLESS[k]||G.souls<1||(G.bless[k]||0)>=BLESS_MAX)return false;G.bless[k]=(G.bless[k]||0)+1;G.souls--;if(k==='memory'){remember();learn()}if(k==='heir'&&G.vault&&G.lvl>=vaultLvl())openVault();derive();return true}
+ // ---------- tales: G.tale[region] = c jobs done, s 1 once a job is taken, h how far it is, e the ending chosen ----------
+ const zoneOf=z=>GROUNDS.filter(g=>(g.zone||'fields')===z),taleOf=z=>G.tale[z]||{c:0,s:0,h:0,e:''};
+ function tale(z){const q=TALES[z],t=taleOf(z),C=q.ch[t.c],j=C&&C.job,h=j?Math.min(j.n||1,j.t==='bring'?G.mats[j.k]||0:t.h):0,n=j?j.n||1:0;
+  return{z,q,...t,job:j,h,n,open:G.lvl>=TALE_LVL&&open(zoneOf(z)[0]),ready:!!(j&&t.s&&h>=n),choose:!j&&!t.e,over:!!t.e}}
+ function takeJob(z){const t=tale(z);if(!t.open||!t.job||t.s)return false;G.tale[z]={c:t.c,s:1,h:0,e:''};return true}
+ function told(kind,k){for(const z in G.tale){const t=G.tale[z],C=TALES[z]&&TALES[z].ch[t.c];if(!t.s||!C||C.job.t!==kind||C.job.k!==k)continue;const n=C.job.n||1;if(t.h<n&&++t.h>=n)emit('taleready',{z})}}
+ function talePay(z){const g=zoneOf(z),l=Math.max(3,Math.min(G.lvl,g[g.length-1].lv[1])),gap=G.lvl-l;return{gold:Math.round(curve(l,'gold')*50),xp:G.lvl>=LEVEL_CAP?0:Math.round(curve(l,'xp')*25*(1+S.xp)*(gap>2?Math.max(.15,1-.22*(gap-2)):1))}}
+ function finishJob(z){const t=tale(z);if(!t.ready)return null;if(t.job.t==='bring'){G.mats[t.job.k]-=t.n;if(!G.mats[t.job.k])delete G.mats[t.job.k]}
+  const p=talePay(z);G.tale[z]={c:t.c+1,s:0,h:0,e:''};G.gold+=p.gold;tally('gold',p.gold);getXp(p.xp);return{...p,text:t.q.ch[t.c].done}}
+ function endTale(z,e){const t=tale(z);if(!t.choose||!(e==='a'||e==='b'))return null;const k=z+e,fresh=!G.tokens[k];G.tale[z]={c:t.c,s:0,h:0,e};G.tokens[k]=1;derive();return{fresh,q:t.q.end[e],egg:egg(1)}}
+ // gear left in the chest comes back at level 80, or sooner with a blessing
  function openVault(){const l=G.vault;delete G.vault;for(const it of l){const w=G.gear[it.slot];if(!w||score(it)>score(w)){if(w)G.bag.push(w);G.gear[it.slot]=it}else G.bag.push(it)}derive();G.hp=S.maxhp;emit('vault',{n:l.length})}
  const awayCap=()=>OFFLINE_CAP+3600*(V.up.inn||0);
 
  // ---------- one step ----------
  function tick(dt){
   G.played+=dt;for(const a of allies)a.h.played=(a.h.played||0)+dt;
-  for(const k in F.cds)if(F.cds[k]>0)F.cds[k]-=dt;
+  for(const k in F.cds)if(F.cds[k]>0)F.cds[k]-=dt*(F.buffs.legend>0?1.3:1);
   F.gcd-=dt;F.potcd-=dt;
   if(F.phase==='town'){G.hp=Math.min(S.maxhp,G.hp+S.maxhp*.25*dt);tend(.25*dt);if(G.cls!=='warrior')gain(25*dt);return}
-  for(const k in F.buffs)if(F.buffs[k]>0)F.buffs[k]-=dt;
+  for(const k in F.buffs)if(F.buffs[k]>0&&(F.buffs[k]-=dt)<=0&&(k==='blackstar'||k==='sanctuary'))F.over=k;
   for(const k in G.elix)if(G.elix[k]>0)G.elix[k]=Math.max(0,G.elix[k]-dt);
   for(const k in G.elix)if(G.elix[k]<=0&&G.pots[k]>0&&G.useElix&&G.useElix[k]){G.pots[k]--;G.elix[k]=600}
   const c=G.cls;
   if(cls().regen)gain(cls().regen*flow()*dt);else if(c==='archer')gain(9*flow()*dt);else if(c==='mage')gain(5.5*flow()*dt);else if(c==='warlock')gain((4+(F.minions.some(m=>m.kind==='imp'&&!(m.away>0))?1.5:0))*flow()*dt);else if(F.phase!=='fight')gain(-2.5*dt);
+  if(F.phase!=='fight'){F.over='';F.encore=[]}
   if(F.phase==='dead'){F.t-=dt;if(F.t<=0){G.hp=S.maxhp*.7;F.phase='seek';F.t=1;emit('rise')}return}
   if(F.spores.length){for(const q of F.spores)q.t-=dt;const go=F.spores.filter(q=>q.t<=0);F.spores=F.spores.filter(q=>q.t>0);for(const q of go){const a=q.a*(1-reduce(S.armorv,q.f.lvl));emit('spore',{a});scald(q.f,a);if(F.phase==='dead')return}}
   if(F.burn){const q=F.burn;q.left-=dt;q.tick-=dt;if(q.tick<=0){q.tick+=.5;emit('scorched',{a:q.a});scald(q.f,q.a);if(F.phase==='dead')return}if(q.left<=0)F.burn=null}
@@ -731,16 +786,20 @@ const Engine=(()=>{
   for(const f of alive()){
    for(const k in f.dots){const d=f.dots[k];if(!d)continue;d.left-=dt;d.tick-=dt;if(d.tick<=0){d.tick+=1;if(c==='warlock'&&!d.ally)gain(1.6*flow());hurtFoe(f,d.mul,d.ally?{dot:1,ally:d.ally,by:'ally'}:{dot:1,leech:d.leech,by:k});if(F.phase!=='fight')return}if(d.left<=0)delete f.dots[k]}
   }
-  if(F.poison){const q=F.poison;q.left-=dt;q.tick-=dt;if(q.tick<=0){q.tick+=1;G.hp-=q.a;emit('sick',{a:q.a});if(G.hp<=0&&down(q.f))return}if(q.left<=0)F.poison=null}
+  if(F.poison){const q=F.poison;q.left-=dt;q.tick-=dt;if(q.tick<=0&&buff('sanctuary'))q.tick+=1;if(q.tick<=0){q.tick+=1;G.hp-=q.a;emit('sick',{a:q.a});if(G.hp<=0&&down(q.f))return}if(q.left<=0)F.poison=null}
   if(F.curse>0)F.curse-=dt;if(F.inked>0)F.inked-=dt;if(buff('anthem'))mend(S.maxhp*.01*dt);
   if(buff('storm')){F.stormT-=dt;if(F.stormT<=0){F.stormT+=.5;const l=alive().filter(f=>!(f.down>0));if(l.length){const f=pick(l);emit('stormhit',{f});hurtFoe(f,.42*rankMul('storm'),{by:'storm'});if(F.phase!=='fight')return}}}
-  const big=cls().abil[6];if(big.tick&&buff(big.id)&&(F.beat-=dt)<=0){F.beat+=big.tick.every;const l=alive().filter(f=>!(f.down>0));if(l.length){emit('beat',{id:big.id,list:l});for(const f of l)if(f.hp>0)hurtFoe(f,big.tick.mul*rankMul(big.id),{by:big.id,tick:1});if(F.phase!=='fight')return}}
+  for(const a of cls().abil)if(a.tick&&buff(a.id)&&(F.beats[a.id]=(F.beats[a.id]||0)-dt)<=0){const q=a.tick;F.beats[a.id]+=q.every;let l=alive().filter(f=>!(f.down>0));if(!l.length)continue;if(q.one)l=[target()];if(q.rand)l=[pick(l)];emit('beat',{id:a.id,list:l});for(const f of l)if(f.hp>0)hurtFoe(f,q.mul*rankMul(a.id)*(q.rand?1+S.dot:1),{by:a.id,tick:1,crit:q.crit,leech:q.leech});if(F.phase!=='fight')return}
+  // a black star and a sanctuary both end in a burst
+  if(F.over){const id=F.over,l=alive().filter(f=>!(f.down>0));F.over='';emit('over',{id,list:l});for(const f of l)if(f.hp>0)hurtFoe(f,(id==='sanctuary'?6.5:4)*rankMul(id),{by:id,aoe:1,holy:id==='sanctuary'});if(F.phase!=='fight')return}
+  if(F.encore.length){for(const q of F.encore)q.t-=dt;const go=F.encore.filter(q=>q.t<=0);F.encore=F.encore.filter(q=>q.t>0);for(const q of go){const t=target();if(!t)break;const l=q.aoe?alive():[t];emit('encore',{list:l});for(const f of l)if(!(f.down>0))hurtFoe(f,q.m,{by:'legend',aoe:q.aoe,echo:1});if(F.phase!=='fight')return}}
+  if(buff('sanctuary'))mend(S.maxhp*.04*(1+S.heal)*dt);
   if(buff('dawnwings'))mend(S.maxhp*.02*(1+S.heal)*dt);
   const quick=S.hastev*(buff('dragonsoul')?1.35+.04*rank('dragonsoul'):1)*(buff('frenzy')?1.35+.05*rank('frenzy'):1)*(buff('reel')?1.16+.04*rank('reel'):1)*(F.chill?1-F.chill.by*F.chill.n:1);if(F.chill&&(F.chill.left-=dt)<=0)F.chill=null;if(F.held>0)F.held-=dt;else F.atk-=dt*quick;
   if(F.atk<=0&&target().down>0)F.atk=.1;
   if(F.atk<=0){const t=target();F.atk+=cls().swing;if(c==='warrior')gain(14*flow());emit('auto',{f:t});if(cls().chain)F.chain=Math.min(CHAIN_MAX,F.chain+1);hurtFoe(t,cls().autoMul||1,{by:'auto',holy:c==='cleric'});if(F.phase!=='fight')return}
   if(S.breath){F.fire-=dt;if(F.fire<=0){F.fire=12;const l=alive();emit('breath',{list:l});for(const f of l)if(f.hp>0)hurtFoe(f,1.5,{by:'breath',dot:1});if(F.phase!=='fight')return}}
-  for(const m of F.minions){if(m.away>0){m.away-=dt;if(m.away<=0)emit('spat',{m});continue}m.t-=dt*quick;if(m.t<=0&&target().down>0)m.t=.1;if(m.t<=0){m.t+=m.spd;const t=target();emit('minionHit',{m,f:t});hurtFoe(t,m.mul,{by:m.kind,dot:1});if(c==='hunter')gain(3*flow());if(F.phase!=='fight')return}}
+  for(const m of F.minions){if(m.away>0){m.away-=dt;if(m.away<=0)emit('spat',{m});continue}m.t-=dt*quick;if(m.t<=0&&target().down>0)m.t=.1;if(m.t<=0){m.t+=m.spd;const t=target();const big=m.kind==='wolf'&&buff('alpha');emit('minionHit',{m,f:t,big,list:big?alive():0});if(big)for(const x of alive()){if(!(x.down>0))hurtFoe(x,m.mul*2.5*rankMul('alpha'),{by:'wolf',dot:1})}else hurtFoe(t,m.mul,{by:m.kind,dot:1});if(c==='hunter')gain(3*flow());if(F.phase!=='fight')return}}
   if(allies.length){alliesAct(dt);if(F.phase!=='fight')return}
   auto();if(F.phase!=='fight')return;
   for(const f of alive()){
@@ -828,7 +887,7 @@ const Engine=(()=>{
   const use=(id,n)=>{G.mats[id]-=n;if(G.mats[id]<=0)delete G.mats[id]};for(const[id,n]of r.need)use(id,n);if(best)use(r.trophy,1);
   const it=[0,1,2].map(()=>gear(r.lvl,best?3:2,r.slot,1)).sort((a,b)=>raw(b)-raw(a))[0];it.set=r.set;G.bag.push(it);V.made=(V.made||0)+1;return it}
  // parts put aside for a recipe are left alone by "sell all"
- const kept=id=>{let n=0;for(const k of G.keep){const g=GROUNDS.find(x=>x.id===k),r=g&&recipe(g);if(!r)continue;for(const[m,q]of r.need)if(m===id)n+=q;if(r.trophy===id)n+=1}return Math.min(n,G.mats[id]||0)};
+ const kept=id=>{let n=0;for(const k of G.keep){const g=GROUNDS.find(x=>x.id===k),r=g&&recipe(g);if(!r)continue;for(const[m,q]of r.need)if(m===id)n+=q;if(r.trophy===id)n+=1}for(const z in G.tale){const t=tale(z);if(t.s&&t.job&&t.job.t==='bring'&&t.job.k===id)n+=t.n}return Math.min(n,G.mats[id]||0)};
  function forget(){let n=0;for(const a of cls().abil){const r=rank(a.id);if(r>1){n+=r-1;G.ranks[a.id]=1}}for(const p of cls().pass){n+=rank(p.id);delete G.ranks[p.id]}G.points+=n;derive();return n}
 
  // for testing: bring a hero up to a level, with plain gear and the road open
@@ -845,8 +904,8 @@ const Engine=(()=>{
   muted=false;const r=F.tally;if(G.tower.best>from)r.best=G.tower.best;F.tally=null;F.foes=[];if(F.phase==='fight'){F.phase='seek';F.t=1}
   if(G.restock<G.played)restock();return r;
  }
- return{giantGold:()=>Math.round(fights(150)),eggsOf,egg,nest,warm,hatch,choosePet,giantWeek,giantOf,setParty,partyRoom,extra,path,setPath,pathCost,recipe,canCraft,craft,kept,cdOf,get allies(){return allies},on:f=>subs.push(f),jump,create,load,tick,away,go,cast,usable,drink,equip,equipBest,train,forget,derive,restock,gear,open,need,score,better,price,stat,rank,rankMul,known,abil,target,alive,Shop,ground,
+ return{canRebirth,rebirth,bless,vaultLvl,tale,takeJob,finishJob,endTale,talePay,token,giantGold:()=>Math.round(fights(150)),eggsOf,egg,nest,warm,hatch,choosePet,giantWeek,giantOf,setParty,partyRoom,extra,path,setPath,pathCost,recipe,canCraft,craft,kept,cdOf,get allies(){return allies},on:f=>subs.push(f),jump,create,load,tick,away,go,cast,usable,drink,equip,equipBest,train,forget,derive,restock,gear,open,need,score,better,price,stat,rank,rankMul,known,abil,target,alive,Shop,ground,
   get V(){return V},setVillage(v){V=joinV(joinV(blank(),V),v||{});if(G)derive();return V},joinVillage:joinV,awayCap,towerLevel,daily,claim,questText,questPay,newJourney,canJourney,mates,
   get G(){return G},get F(){return F},get S(){return S},buff,flow,reduce};
 })();
-if(typeof module!=='undefined')module.exports={GIANTS,GIANT_LVL,PETS,EGGS,PET_MAX,petMul,JOURNEY_LVL,PATHS,PATH_LVL,ALLY,CRAFT,LEVEL_CAP,Engine,GROUNDS,CLASSES,RACES,SLOTS,SETS,VILLAGE,ACHIEVEMENTS,GUARDIANS,VILLAGE_COST,TOWER_OPEN};
+if(typeof module!=='undefined')module.exports={BLESS,BLESS_MAX,REBORN_POINTS,TALES,TALE_LVL,GIANTS,GIANT_LVL,PETS,EGGS,PET_MAX,petMul,JOURNEY_LVL,PATHS,PATH_LVL,ALLY,CRAFT,LEVEL_CAP,Engine,GROUNDS,CLASSES,RACES,SLOTS,SETS,VILLAGE,ACHIEVEMENTS,GUARDIANS,VILLAGE_COST,TOWER_OPEN};
