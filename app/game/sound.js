@@ -254,7 +254,7 @@ const Sound=(()=>{
  document.addEventListener('visibilitychange',()=>{if(!ctx)return;document.hidden?ctx.suspend().catch(()=>{}):ctx.resume().catch(()=>{})});
  // ---------- music: one looping track per area, faded from one to the next ----------
  // each file holds half a second of its own end before the loop and of its start after it, so the join is never heard
- const LEN=/*LEN*/{boss:112.94122,fen:72.0,fields:107.6634,peak:95.98458,caves:76.36356,desert:74.99998,frost:85.31923,gloam:93.17617,graveyard:90.38143,town:86.10787,tower2:80.02855,tower:81.36583,giant:99.84,sky:83.46807,city:90.62707}/*END*/,PAD=.5,tracks={},spots={};let bed=null,want='',playing='',quiet=0;
+ const LEN=/*LEN*/{boss:112.94122,fen:72.0,fields:107.6634,peak:95.98458,caves:76.36356,desert:74.99998,frost:85.31923,gloam:93.17617,graveyard:90.38143,town:86.10787,tower2:80.02855,tower:81.36583,giant:99.84,sky:83.46807,city:90.62707,gate:99.49542}/*END*/,PAD=.5,tracks={},spots={};let bed=null,want='',playing='',quiet=0;
  const mlevel=()=>set.mus?set.mvol**1.6*.75:0;
  function track(n){if(!tracks[n])tracks[n]=fetch('game/music/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).catch(()=>{setTimeout(()=>delete tracks[n],2e4);return null});return tracks[n]}
  function stop(n,sec){const p=spots[n];if(!p||!p.src)return;const t=ctx.currentTime;p.at=PAD+((p.at-PAD+(t-p.t0))%LEN[n]);p.g.gain.cancelScheduledValues(t);p.g.gain.setTargetAtTime(0,t,sec/3);p.src.stop(t+sec*1.6);p.src=null}
