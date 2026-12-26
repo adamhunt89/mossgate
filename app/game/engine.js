@@ -1,5 +1,5 @@
 // Combat and economy rules. No page code in here: the page listens through Engine.on().
-const LEVEL_CAP=100,JOURNEY_LVL=80,MAX_RANK=8;
+const LEVEL_CAP=130,REBIRTH_LVL=100,JOURNEY_LVL=80,MAX_RANK=8,RANK_AT=[105,112,119,126]; // past 100, skills can grow a rank further every seven levels
 const RACES={
  human:{name:'Human',line:'Curious, stubborn, quick to learn.',pro:['15% more experience','Starts with 1 extra skill point'],con:['Rests 25% slower'],mods:{xp:.15,rest:-.25}},
  elf:{name:'Elf',line:'Fast hands, light bones.',pro:['Attacks 12% faster','6% chance to dodge'],con:['12% less health'],mods:{haste:.12,dodge:.06,hp:-.12}},
@@ -142,8 +142,12 @@ const PARTY_LVL=[10,30],ALLY={
 const CHAIN_MAX=5;
 // health and damage are shares of the hero's own; pull is the chance to draw an attack
 const MINIONS={imp:{name:'imp',hp:.4,mul:.55,spd:1.7,pull:.15},hound:{name:'gravehound',hp:.75,mul:.7,spd:1.9,pull:.45},wolf:{name:'wolf',hp:.7,mul:.5,spd:1.6,pull:.35}};
-const ZONES=[{id:'fields',name:'Mossgate fields'},{id:'caves',name:'Dripstone caves'},{id:'fen',name:'Sunken Fen'},{id:'grave',name:'Mournhill graveyard'},{id:'pass',name:'Whitefang Pass'},{id:'sands',name:'Sunscorch Ruins'},{id:'gloam',name:'Gloamwood'},{id:'peak',name:'Cinder Peak'},{id:'city',name:'Drowned City'},{id:'sky',name:'Skyreach'}];
+const ZONES=[{id:'fields',name:'Mossgate fields'},{id:'caves',name:'Dripstone caves'},{id:'fen',name:'Sunken Fen'},{id:'grave',name:'Mournhill graveyard'},{id:'pass',name:'Whitefang Pass'},{id:'sands',name:'Sunscorch Ruins'},{id:'gloam',name:'Gloamwood'},{id:'peak',name:'Cinder Peak'},{id:'city',name:'Drowned City'},{id:'sky',name:'Skyreach'},{id:'fair',name:'Midnight Carnival'},{id:'gears',name:'Gearfall'},{id:'edge',name:'Edge of the World'}];
 const ITEMS={ // things you sell
+ prizeticket:{name:'Prize ticket',val:92000,icon:'gems'},mimictooth:{name:'Painted tooth',val:118000,icon:'gems'},jackpot:{name:'Jackpot cup',val:270000,icon:'gems'},puppetstring:{name:'Puppet string',val:128000,icon:'gems'},porcelain:{name:'Porcelain cheek',val:165000,icon:'gems'},velvet:{name:'Stage velvet',val:370000,icon:'gems'},torchstub:{name:'Warm torch stub',val:88000,icon:'gems'},jesterbell:{name:'Jester bell',val:112000,icon:'gems'},firepowder:{name:'Fire powder',val:255000,icon:'gems'},whipend:{name:'Whip end',val:330000,icon:'gems'},goldbutton:{name:'Moon button',val:430000,icon:'gems'},moonlantern:{name:'Moon lantern',val:900000,icon:'gems'},tincog:{name:'Tin cog',val:118000,icon:'gems'},windkey:{name:'Winding key',val:152000,icon:'gems'},springcoil:{name:'Mainspring',val:345000,icon:'gems'},spiderleg2:{name:'Brass spider leg',val:185000,icon:'gems'},greenglass:{name:'Seeing glass',val:235000,icon:'gems'},finetools:{name:'Fine tools',val:530000,icon:'gems'},valve:{name:'Steam valve',val:215000,icon:'gems'},coalheart:{name:'Glowing coal',val:275000,icon:'gems'},bullhorn:{name:'Brass horn',val:620000,icon:'gems'},clockhand:{name:'Clock hand',val:560000,icon:'gems'},goldgear:{name:'Golden gear',val:720000,icon:'gems'},hourglass:{name:'Restless hourglass',val:1500000,icon:'gems'},voidwisp:{name:'Bottled dark',val:150000,icon:'gems'},nighthorn:{name:'Tiny night horn',val:192000,icon:'gems'},emptystone:{name:'Hollow stone',val:440000,icon:'gems'},staroil:{name:'Starlight oil',val:300000,icon:'gems'},mantascale:{name:'Night scale',val:385000,icon:'gems'},swallowedstar:{name:'Swallowed star',val:870000,icon:'gems'},mirrorshard:{name:'Mirror shard',val:350000,icon:'gems'},blankface:{name:'Blank face',val:450000,icon:'gems'},silverdust:{name:'Silver dust',val:1010000,icon:'gems'},voidscale:{name:'Scale of night',val:900000,icon:'gems'},whitehorn:{name:'Broken white horn',val:1160000,icon:'gems'},blacksun:{name:'Little black sun',val:2450000,icon:'gems'},
+ grandprize:{name:'The grand prize',val:3400000,icon:'crown',rare:1},primamask:{name:'Mask of the prima donna',val:4200000,icon:'crown',rare:1},cinderhat:{name:'Cinderhands\' hat',val:5200000,icon:'crown',rare:1},midnighthat:{name:'Mister Midnight\'s hat',val:7400000,icon:'crown',rare:1},tinmedal:{name:'The colonel\'s medal',val:6000000,icon:'crown',rare:1},brassheart:{name:'Heart of Mainspring',val:7400000,icon:'crown',rare:1},pressurecrown:{name:'Cracked pressure gauge',val:9200000,icon:'crown',rare:1},wardencrown:{name:'Crown of the last hour',val:13000000,icon:'crown',rare:1},voidheart:{name:'Heart of the dark',val:10000000,icon:'crown',rare:1},starmaw:{name:'Ring of starlight teeth',val:12500000,icon:'crown',rare:1},echoblade:{name:'Your other sword',val:16000000,icon:'crown',rare:1},lasthalo:{name:'The broken halo',val:25000000,icon:'crown',rare:1},
+ turnipleaf:{name:'Turnip greens',val:7,icon:'gems'},turnip:{name:'Fat turnip',val:10,icon:'gems'},giantseed:{name:'Golden seed',val:24,icon:'gems'},foxtail:{name:'Fox tail',val:15,icon:'gems'},stolenpurse:{name:'Stolen purse',val:22,icon:'gems'},lockpick:{name:'Iron thumb ring',val:40,icon:'gems'},beewing:{name:'Clear wing',val:12,icon:'gems'},beestinger:{name:'Amber stinger',val:18,icon:'gems'},royaljelly:{name:'Royal jelly',val:42,icon:'gems'},
+ turnipcrown:{name:'The turnip crown',val:110,icon:'crown',rare:1},foxmask:{name:'The highway mask',val:210,icon:'crown',rare:1},queencrown:{name:'Honeycomb crown',val:260,icon:'crown',rare:1},
  feather:{name:'Speckled feather',val:2},egg:{name:'Fresh egg',val:3},drumstick:{name:'Drumstick',val:5},
  rattail:{name:'Rat tail',val:5},cheese:{name:'Stolen cheese',val:7},ring:{name:'Gnawed ring',val:16},
  bristle:{name:'Bristle hide',val:9},tusk:{name:'Boar tusk',val:12},ham:{name:'Wild ham',val:17},
@@ -190,12 +194,15 @@ const ITEMS={ // things you sell
 const GROUNDS=[
  {id:'chicken',name:'Chicken yard',mob:'Chicken',lv:[1,2],hp:24,dmg:2.2,spd:2.1,pack:[1,3],xp:7,drops:[['feather',.5],['egg',.35],['drumstick',.16]],gear:.055,elite:{name:'The golden hen',item:'goldfeather'},need:0,text:'Loud, but mostly harmless.'},
  {id:'rat',name:'Old mill',mob:'Rat',lv:[2,4],hp:38,dmg:4.4,spd:1.7,pack:[1,3],xp:12,drops:[['rattail',.5],['cheese',.3],['ring',.08]],gear:.06,elite:{name:'The rat king',item:'ratcrown'},need:15,text:'They come in threes and bite quickly.'},
- {id:'boar',name:'Bramble thicket',mob:'Boar',lv:[4,6],hp:135,dmg:14,spd:2.3,pack:[1,2],xp:34,drops:[['bristle',.5],['tusk',.35],['ham',.2]],gear:.1,elite:{name:'Old Splittusk',item:'splittusk'},need:40,charge:1,text:'Every few seconds a boar charges for double damage.'},
- {id:'bear',name:'Honey den',mob:'Bear',lv:[7,9],hp:470,dmg:36,spd:2.4,pack:[1,1],xp:110,drops:[['claw',.45],['pelt',.4],['honey',.22]],gear:.2,elite:{name:'Grandmother bear',item:'grandclaw'},need:50,enrage:1,text:'Below 30% health a bear attacks much faster.'},
- {id:'bat',zone:'caves',name:'Echo cave',mob:'Bat',lv:[10,12],hp:300,dmg:21,spd:1.6,pack:[2,3],xp:120,drops:[['wing',.45],['fangs',.3],['mushroom',.12]],gear:.1,elite:{name:'Old Flitter',item:'nightear'},need:40,drain:1.2,text:'Bats heal themselves with every bite.'},
- {id:'spider',zone:'caves',name:'Silk gallery',mob:'Giant spider',lv:[12,14],hp:780,dmg:42,spd:2.1,pack:[1,2],xp:270,drops:[['silk',.5],['spiderleg',.35],['venomsac',.15]],gear:.14,elite:{name:'The broodmother',item:'broodeye'},need:50,venom:1,text:'A bite can poison you for a few seconds.'},
- {id:'lizard',zone:'caves',name:'Steam pools',mob:'Cave lizard',lv:[15,17],hp:1150,dmg:60,spd:2.4,pack:[1,2],xp:430,drops:[['lscale',.5],['tongue',.3],['gland',.16]],gear:.15,elite:{name:'King Scald',item:'kingscale'},need:60,regrow:.012,text:'Lizards slowly heal while they fight.'},
- {id:'kobold',zone:'caves',name:'Kobold mine',mob:'Kobold',lv:[18,20],hp:980,dmg:50,spd:1.9,pack:[2,3],xp:470,drops:[['lantern',.4],['pick',.3],['gems',.14]],gear:.13,elite:{name:'Foreman Grix',item:'helm'},need:60,gang:.12,text:'Each extra kobold makes the others hit harder.'},
+ {id:'turnip',early:1,make:'head',name:'Turnip patch',mob:'Turnip',lv:[3,5],hp:92,dmg:9,spd:2.1,pack:[1,2],xp:29,drops:[['turnipleaf',.5],['turnip',.34],['giantseed',.12]],gear:.09,elite:{name:'The turnip king',item:'turnipcrown'},need:20,burrow:1.7,text:'Digs itself in when it feels like it, then pops up right under you.'},
+ {id:'boar',name:'Bramble thicket',mob:'Boar',lv:[4,6],hp:135,dmg:14,spd:2.3,pack:[1,2],xp:34,drops:[['bristle',.5],['tusk',.35],['ham',.2]],gear:.1,elite:{name:'Old Splittusk',item:'splittusk'},need:20,charge:1,text:'Every few seconds a boar charges for double damage.'},
+ {id:'fox',early:1,make:'charm',name:'Old crossroads',mob:'Fox bandit',lv:[5,7],hp:300,dmg:22,spd:2,pack:[1,1],xp:98,drops:[['foxtail',.5],['stolenpurse',.32],['lockpick',.14]],gear:.18,elite:{name:'The highway fox',item:'foxmask'},need:20,pilfer:.45,flee:8,text:'Steals a few coins with every hit, then runs. Beat it in time and it drops double.'},
+ {id:'bee',early:1,make:'boots',name:'Clover meadow',mob:'Bumblebee',many:'bumblebees',lv:[6,8],hp:178,dmg:17,spd:1.9,pack:[1,3],xp:74,drops:[['beewing',.5],['beestinger',.32],['royaljelly',.13]],gear:.1,elite:{name:'Queen Hummeline',item:'queencrown'},need:15,sting:.09,text:'Every sting makes the next one hurt a little more.'},
+ {id:'bear',name:'Honey den',mob:'Bear',lv:[7,9],hp:470,dmg:36,spd:2.4,pack:[1,1],xp:215,drops:[['claw',.45],['pelt',.4],['honey',.22]],gear:.2,elite:{name:'Grandmother bear',item:'grandclaw'},need:25,enrage:1,text:'Below 30% health a bear attacks much faster.'},
+ {id:'bat',zone:'caves',name:'Echo cave',mob:'Bat',lv:[10,12],hp:300,dmg:21,spd:1.6,pack:[2,3],xp:172,drops:[['wing',.45],['fangs',.3],['mushroom',.12]],gear:.1,elite:{name:'Old Flitter',item:'nightear'},need:30,drain:1.2,text:'Bats heal themselves with every bite.'},
+ {id:'spider',zone:'caves',name:'Silk gallery',mob:'Giant spider',lv:[12,14],hp:780,dmg:42,spd:2.1,pack:[1,2],xp:360,drops:[['silk',.5],['spiderleg',.35],['venomsac',.15]],gear:.14,elite:{name:'The broodmother',item:'broodeye'},need:50,venom:1,text:'A bite can poison you for a few seconds.'},
+ {id:'lizard',zone:'caves',name:'Steam pools',mob:'Cave lizard',lv:[15,17],hp:1150,dmg:60,spd:2.4,pack:[1,2],xp:560,drops:[['lscale',.5],['tongue',.3],['gland',.16]],gear:.15,elite:{name:'King Scald',item:'kingscale'},need:60,regrow:.012,text:'Lizards slowly heal while they fight.'},
+ {id:'kobold',zone:'caves',name:'Kobold mine',mob:'Kobold',lv:[18,20],hp:980,dmg:50,spd:1.9,pack:[2,3],xp:560,drops:[['lantern',.4],['pick',.3],['gems',.14]],gear:.13,elite:{name:'Foreman Grix',item:'helm'},need:60,gang:.12,text:'Each extra kobold makes the others hit harder.'},
  {id:'slime',zone:'fen',name:'Bubbling bog',mob:'Bog slime',lv:[20,22],hp:1650,dmg:60,spd:2.1,pack:[1,2],xp:760,drops:[['jelly',.5],['slimecore',.3],['bogpearl',.13]],gear:.16,elite:{name:'Old Gloop',item:'gloopcrown'},need:60,split:1,text:'Splits into two little slimes when beaten.'},
  {id:'toad',zone:'fen',name:'Lily pools',mob:'Giant toad',lv:[22,25],hp:2750,dmg:84,spd:2.3,pack:[1,2],xp:1450,drops:[['toadleg',.5],['toadskin',.32],['toadstone',.14]],gear:.17,elite:{name:'Grandpa Croak',item:'croakgem'},need:60,gulp:1,text:'Swallows your pet for a moment, or pins you if you are alone.'},
  {id:'wisp',zone:'fen',name:'Lantern marsh',mob:'Will-o\'-wisp',tag:'Wisp',lv:[25,27],hp:1600,dmg:50,spd:1.8,pack:[2,3],xp:1150,drops:[['wispdust',.45],['coldflame',.3],['bottled',.12]],gear:.13,elite:{name:'The drowned lantern',item:'drownedlight'},need:60,sap:10,text:'Every touch drains your {res}.'},
@@ -227,27 +234,39 @@ const GROUNDS=[
  {id:'sprite',zone:'sky',name:'Falling isles',mob:'Storm sprite',lv:[90,92],hp:66000,dmg:160,spd:1.9,pack:[2,3],xp:66000,drops:[['cloudpuff',.5],['sparkcore',.3],['raindrop',.12]],gear:.13,elite:{name:'Thunderhead',item:'thunderheart'},need:40,avenge:.35,text:'When one bursts, the others drink its lightning and hit harder.'},
  {id:'griffin',zone:'sky',name:'Golden nests',mob:'Griffin',lv:[92,95],hp:100000,dmg:172,spd:2.1,pack:[1,2],xp:130000,drops:[['griffinfeather',.5],['griffintalon',.32],['skyegg',.14]],gear:.17,elite:{name:'The Windmother',item:'griffincrest'},need:70,soar:1,gore:2,text:'Fights from the air, and every third attack is a dive that hits hard. A stun brings it down.'},
  {id:'starknight',zone:'sky',name:'Court of stars',mob:'Star knight',lv:[95,97],hp:120000,dmg:186,spd:2.1,pack:[1,2],xp:175000,drops:[['starplate',.5],['starsteel',.32],['moonlace',.14]],gear:.17,elite:{name:'The first star',item:'starblade'},need:60,guard:.1,ramp:.05,text:'Raises a shield of starlight, and fights faster the longer it stands.'},
- {id:'phoenix',zone:'sky',name:'Temple of dawn',mob:'Phoenix',many:'phoenixes',lv:[98,100],hp:170000,dmg:275,spd:2.3,pack:[1,1],xp:480000,drops:[['phoenixash',.5],['phoenixplume',.36],['sunstone',.18]],gear:.3,elite:{name:'The Dawnbringer',item:'phoenixheart'},need:50,reborn:.45,scorch:.12,text:'Burns the ground, and rises once more from its own ashes in a burst of fire.'}
+ {id:'phoenix',zone:'sky',name:'Temple of dawn',mob:'Phoenix',many:'phoenixes',lv:[98,100],hp:170000,dmg:275,spd:2.3,pack:[1,1],xp:480000,drops:[['phoenixash',.5],['phoenixplume',.36],['sunstone',.18]],gear:.3,elite:{name:'The Dawnbringer',item:'phoenixheart'},need:50,reborn:.45,scorch:.12,text:'Burns the ground, and rises once more from its own ashes in a burst of fire.'},
+ {id:'mimic',late:1,zone:'fair',name:'Prize booths',mob:'Mimic',lv:[100,102],hp:135000,dmg:224,spd:2.2,pack:[1,2],xp:300000,drops:[['prizeticket',.5],['mimictooth',.32],['jackpot',.14]],gear:.17,elite:{name:'The grand prize',item:'grandprize'},need:60,feign:1,ambush:2.4,hoard:1,text:'Looks like a prize until it bites, and the first bite is a big one. It spills extra gold.'},
+ {id:'puppet',late:1,zone:'fair',name:'Puppet theater',mob:'Marionette',lv:[102,105],hp:155000,dmg:237,spd:2.1,pack:[1,2],xp:355000,drops:[['puppetstring',.5],['porcelain',.32],['velvet',.14]],gear:.17,elite:{name:'Madame Splinter',item:'primamask'},need:60,tangle:6,text:'Ties up one of your abilities with her strings for 6 seconds.'},
+ {id:'juggler',late:1,zone:'fair',name:'Ring of fire',mob:'Fire juggler',lv:[105,107],hp:105000,dmg:188,spd:2.1,pack:[2,3],xp:245000,drops:[['torchstub',.5],['jesterbell',.3],['firepowder',.12]],gear:.14,elite:{name:'Old Cinderhands',item:'cinderhat'},need:70,juggle:.55,text:'Every third attack, he throws all three torches at once.'},
+ {id:'ringmaster',late:1,zone:'fair',name:'The big top',mob:'Ringmaster',lv:[108,110],hp:330000,dmg:370,spd:2.4,pack:[1,1],xp:900000,drops:[['whipend',.5],['goldbutton',.36],['moonlantern',.18]],gear:.3,elite:{name:'Mister Midnight',item:'midnighthat'},need:50,call:11,text:'Cracks his whip, and another puppet joins the show.'},
+ {id:'tinsoldier',late:1,zone:'gears',name:'Brass gate',mob:'Tin soldier',lv:[110,112],hp:142000,dmg:199,spd:2,pack:[2,3],xp:310000,drops:[['tincog',.5],['windkey',.3],['springcoil',.12]],gear:.14,elite:{name:'The brass colonel',item:'tinmedal'},need:50,wound:1,text:'Fights like mad until its spring runs down. Then it winds itself up again.'},
+ {id:'brassspider',late:1,zone:'gears',name:'Mending hall',mob:'Brass spider',lv:[112,115],hp:215000,dmg:267,spd:2.1,pack:[1,2],xp:600000,drops:[['spiderleg2',.5],['greenglass',.32],['finetools',.14]],gear:.17,elite:{name:'Mother Mainspring',item:'brassheart'},need:70,tend:.045,text:'Repairs whatever is hurt, itself included. A stun makes it drop its tools.'},
+ {id:'steambull',late:1,zone:'gears',name:'Boiler yard',mob:'Steam bull',lv:[115,117],hp:250000,dmg:274,spd:2.3,pack:[1,2],xp:600000,drops:[['valve',.5],['coalheart',.32],['bullhorn',.14]],gear:.17,elite:{name:'Old Pressure',item:'pressurecrown'},need:60,slam:2.3,text:'Builds up steam and lets it out all at once. A stun opens the valve.'},
+ {id:'clockwarden',late:1,zone:'gears',name:'The great clock',mob:'Clock warden',lv:[118,120],hp:400000,dmg:431,spd:2.5,pack:[1,1],xp:1550000,drops:[['clockhand',.5],['goldgear',.36],['hourglass',.18]],gear:.3,elite:{name:'The thirteenth hour',item:'wardencrown'},need:50,rewind:.3,text:'When it is nearly beaten, it turns back time. Your abilities have to wait a little longer, too.'},
+ {id:'voidling',late:1,zone:'edge',name:'Broken shore',mob:'Voidling',lv:[120,122],hp:140000,dmg:177,spd:1.9,pack:[3,4],xp:390000,drops:[['voidwisp',.45],['nighthorn',.27],['emptystone',.11]],gear:.11,elite:{name:'The hungry dark',item:'voidheart'},need:50,sap:5,text:'They come in crowds, and every touch drains you a little.'},
+ {id:'stareater',late:1,zone:'edge',name:'Shore of no stars',mob:'Star eater',lv:[122,125],hp:275000,dmg:300,spd:2.2,pack:[1,2],xp:880000,drops:[['staroil',.5],['mantascale',.32],['swallowedstar',.14]],gear:.17,elite:{name:'The swallower of light',item:'starmaw'},need:80,feast:.22,text:'Drinks part of every bit of healing you get.'},
+ {id:'echo',late:1,zone:'edge',name:'Hall of mirrors',mob:'Mirror knight',lv:[125,127],hp:300000,dmg:293,spd:2.2,pack:[1,2],xp:1000000,drops:[['mirrorshard',.5],['blankface',.32],['silverdust',.14]],gear:.17,elite:{name:'Your reflection',item:'echoblade'},need:60,mirror:.3,text:'Answers some of your abilities with a blow of its own.'},
+ {id:'unmaker',late:1,zone:'edge',name:'The last place',mob:'Unmaker',lv:[128,130],hp:560000,dmg:493,spd:2.5,pack:[1,1],xp:2200000,drops:[['voidscale',.5],['whitehorn',.36],['blacksun',.18]],gear:.34,elite:{name:'The End',item:'lasthalo'},need:50,unmake:11,ramp:.03,text:'Every so often it unmakes your shields, songs and boosts. A stun makes it lose its place.'}
 ];
 const RAR=[{name:'Common',m:1,col:'#d9c6c4'},{name:'Fine',m:1.28,col:'#7fd6b4'},{name:'Rare',m:1.62,col:'#8dbcff'},{name:'Heroic',m:2.05,col:'#ffb765'}];
 const SLOTS={weapon:'Weapon',head:'Headgear',chest:'Body armor',boots:'Boots',charm:'Charm'};
 const NOUN={
- warrior:{weapon:['Notched sword','Iron sword','Steel broadsword','Tempered greatsword','Dripstone blade','Fensteel blade','Gravebound blade','Frostforged blade','Sunforged blade','Gloamwood blade','Dragonfire greatsword','Tidecleaver','Starforged blade'],head:['Dented helm','Iron helm','Visored helm','Crested helm','Dripstone helm','Fensteel helm','Gravebound helm','Frostforged helm','Sunforged helm','Antlered helm','Obsidian helm','Coral helm','Griffin helm'],chest:['Patched mail','Iron breastplate','Steel breastplate','Tempered plate','Dripstone plate','Fensteel plate','Gravebound plate','Frostforged plate','Sunforged plate','Barkplate','Dragonscale plate','Pearlshell plate','Starforged plate']},
- archer:{weapon:['Ash bow','Yew bow','Horn bow','Silkstring bow','Fangwood bow','Mirewood bow','Bonewood bow','Icehorn bow','Scorpiontail bow','Dryad bow','Dragonbone bow','Kelpstring bow','Griffinwing bow'],head:['Felt cap','Hunter\'s cap','Ranger\'s cap','Silk-lined cap','Shadow cap','Mire cap','Mourner\'s cap','Wolfhide cap','Desert cowl','Mosswood cowl','Emberfeather cowl','Finned cowl','Skyfeather cowl'],chest:['Hide vest','Leather jerkin','Studded jerkin','Batskin jerkin','Lizardhide jerkin','Toadskin jerkin','Shroud jerkin','Wolfhide jerkin','Chitin jerkin','Leafweave jerkin','Dragonhide jerkin','Sirenscale jerkin','Cloudhide jerkin']},
- mage:{weapon:['Crooked staff','Oak staff','Runed staff','Crystal staff','Ember staff','Wisplight staff','Ghostwood staff','Glacier staff','Djinnfire staff','Heartwood staff','Staff of the caldera','Tidecaller staff','Staff of the high sun'],head:['Limp hat','Pointed hat','Starred hat','Silk hat','Ember hat','Wisplight hat','Ghostly hat','Snowdrift hat','Starlit hat','Glowcap hat','Cinder hat','Pearl-trimmed hat','Constellation hat'],chest:['Plain robe','Woven robe','Runed robe','Silk robe','Ember robe','Wisplight robe','Ghostly robe','Snowdrift robe','Starlit robe','Glowcap robe','Cinder robe','Deepwater robe','Constellation robe']},
- warlock:{weapon:['Stained book','Bound grimoire','Whispering tome','Webbed codex','Black codex','Drowned codex','Codex of the dead','Rimebound codex','Codex of sands','Codex of spores','Codex of ash','Codex of the deep','Codex of falling stars'],head:['Moth-eaten hood','Black hood','Horned hood','Silk hood','Nightwing hood','Mire hood','Gravecaller\'s hood','Harpyfeather hood','Jackal hood','Rotwood hood','Dragonskull hood','Anglerlight hood','Eclipse hood'],chest:['Ragged vestment','Dusk vestment','Bone vestment','Webbed vestment','Nightwing vestment','Mire vestment','Gravecaller\'s vestment','Harpyfeather vestment','Mummycloth vestment','Rotwood vestment','Ashen vestment','Krakenskin vestment','Eclipse vestment']},
- thief:{weapon:['Chipped daggers','Iron daggers','Steel daggers','Fang daggers','Gemmed daggers','Mire daggers','Bone daggers','Icicle daggers','Stinger daggers','Thorn daggers','Obsidian daggers','Krakenbeak daggers','Lightning daggers'],head:['Frayed mask','Cloth mask','Leather mask','Silk mask','Shadow mask','Toadskin mask','Skull mask','Wolfhide mask','Desert veil','Moonlit mask','Smoke mask','Inkblack mask','Cloud mask'],chest:['Patched vest','Leather vest','Padded vest','Batskin vest','Lizardhide vest','Toadskin vest','Shroud vest','Wolfhide vest','Chitin vest','Shadowhide vest','Dragonhide vest','Eelskin vest','Stormsilk vest']},
- hunter:{weapon:['Old crossbow','Oak crossbow','Steel crossbow','Silkstring crossbow','Dripstone crossbow','Mirewood crossbow','Bonewood crossbow','Icehorn crossbow','Scorpiontail crossbow','Thornwood crossbow','Dragonbone crossbow','Anchorchain crossbow','Thunder crossbow'],head:['Floppy hat','Felt hat','Trapper\'s hat','Batskin hat','Lizardhide hat','Toadskin hat','Mourner\'s hat','Wolfhide hat','Dune hat','Stag-horn hat','Emberfeather hat','Tidefarer\'s hat','Griffinplume hat'],chest:['Worn coat','Wool coat','Trapper\'s coat','Silk-lined coat','Lizardhide coat','Trollhide coat','Mourner\'s coat','Yetifur coat','Wormhide coat','Shadowhide coat','Dragonhide coat','Sharkhide coat','Griffinhide coat']},
- cleric:{weapon:['Tarnished mace','Iron mace','Sunburst mace','Silver mace','Dripstone mace','Fensteel mace','Mace of last rites','Northlight mace','Sunfire mace','Moonbeam mace','Mace of the first flame','Pearl mace','Mace of the high sun'],head:['Plain circlet','Copper circlet','Sunburst circlet','Silver circlet','Crystal circlet','Mirelight circlet','Mourner\'s circlet','Northlight circlet','Sunfire circlet','Moonbeam circlet','Emberlight circlet','Pearl circlet','Phoenix circlet'],chest:['Plain vestment','Linen vestment','Sunburst vestment','Silk vestment','Crystal vestment','Mirelight vestment','Mourner\'s vestment','Northlight vestment','Sunfire vestment','Moonbeam vestment','Emberlight vestment','Tidelight vestment','Phoenix vestment']},
- bard:{weapon:['Cracked lute','Oak lute','Maple lute','Silkstring lute','Dripstone lute','Mirewood lute','Bonewood lute','Icehorn lute','Palace lute','Dryad lute','Dragonsong lute','Siren\'s lute','Skysong lute'],head:['Flat hat','Plumed hat','Velvet hat','Silk hat','Gemmed hat','Toadskin hat','Funeral hat','Stormfeather hat','Turbaned hat','Mushroom cap','Emberfeather hat','Seashell hat','Skyfeather hat'],chest:['Patched doublet','Wool doublet','Velvet doublet','Silk doublet','Lizardhide doublet','Toadskin doublet','Funeral doublet','Yetifur doublet','Palace doublet','Leafweave doublet','Dragonsilk doublet','Pearl-button doublet','Starsilk doublet']},
- monk:{weapon:['Frayed wraps','Linen wraps','Studded wraps','Batskin wraps','Gemstone knuckles','Trollhide wraps','Bone knuckles','Glacier knuckles','Sunstone knuckles','Ironbark knuckles','Dragonclaw knuckles','Crabshell knuckles','Skybreaker knuckles'],head:['Frayed headband','Cotton headband','Studded headband','Silk headband','Gemmed headband','Toadskin headband','Mourner\'s headband','Wolfhide headband','Desert headband','Vine headband','Emberlight headband','Tidal headband','Zephyr headband'],chest:['Worn gi','Cotton gi','Padded gi','Silk gi','Lizardhide gi','Toadskin gi','Shroud gi','Snowdrift gi','Palace gi','Leafweave gi','Dragonsilk gi','Wavecrest gi','Zephyr gi']},
- any:{boots:['Worn boots','Sturdy boots','Trail boots','Batskin boots','Lizardhide boots','Toadskin boots','Gravewalker boots','Snowstep boots','Dunestrider boots','Mossfoot boots','Cinderwalker boots','Tidewalker boots','Cloudstep boots'],charm:['Bent charm','Copper charm','Jade charm','Glowcap charm','Gemstone charm','Toadstone charm','Locket charm','Heart-ice charm','Scarab charm','Amber leaf charm','Dragon-eye charm','Black pearl charm','Phoenix charm']}};
+ warrior:{weapon:['Notched sword','Iron sword','Steel broadsword','Tempered greatsword','Dripstone blade','Fensteel blade','Gravebound blade','Frostforged blade','Sunforged blade','Gloamwood blade','Dragonfire greatsword','Tidecleaver','Starforged blade','Ringmaster\'s sabre','Mainspring blade','First light sword'],head:['Dented helm','Iron helm','Visored helm','Crested helm','Dripstone helm','Fensteel helm','Gravebound helm','Frostforged helm','Sunforged helm','Antlered helm','Obsidian helm','Coral helm','Griffin helm','Harlequin helm','Brasswork helm','First light helm'],chest:['Patched mail','Iron breastplate','Steel breastplate','Tempered plate','Dripstone plate','Fensteel plate','Gravebound plate','Frostforged plate','Sunforged plate','Barkplate','Dragonscale plate','Pearlshell plate','Starforged plate','Big top plate','Brasswork plate','First light plate']},
+ archer:{weapon:['Ash bow','Yew bow','Horn bow','Silkstring bow','Fangwood bow','Mirewood bow','Bonewood bow','Icehorn bow','Scorpiontail bow','Dryad bow','Dragonbone bow','Kelpstring bow','Griffinwing bow','Carousel bow','Clockspring bow','First light bow'],head:['Felt cap','Hunter\'s cap','Ranger\'s cap','Silk-lined cap','Shadow cap','Mire cap','Mourner\'s cap','Wolfhide cap','Desert cowl','Mosswood cowl','Emberfeather cowl','Finned cowl','Skyfeather cowl','Lantern cowl','Copper cowl','First light cowl'],chest:['Hide vest','Leather jerkin','Studded jerkin','Batskin jerkin','Lizardhide jerkin','Toadskin jerkin','Shroud jerkin','Wolfhide jerkin','Chitin jerkin','Leafweave jerkin','Dragonhide jerkin','Sirenscale jerkin','Cloudhide jerkin','Midnight jerkin','Riveted jerkin','First light jerkin']},
+ mage:{weapon:['Crooked staff','Oak staff','Runed staff','Crystal staff','Ember staff','Wisplight staff','Ghostwood staff','Glacier staff','Djinnfire staff','Heartwood staff','Staff of the caldera','Tidecaller staff','Staff of the high sun','Moonlantern staff','Pendulum staff','First light staff'],head:['Limp hat','Pointed hat','Starred hat','Silk hat','Ember hat','Wisplight hat','Ghostly hat','Snowdrift hat','Starlit hat','Glowcap hat','Cinder hat','Pearl-trimmed hat','Constellation hat','Conjurer\'s hat','Cogwheel hat','First light hat'],chest:['Plain robe','Woven robe','Runed robe','Silk robe','Ember robe','Wisplight robe','Ghostly robe','Snowdrift robe','Starlit robe','Glowcap robe','Cinder robe','Deepwater robe','Constellation robe','Conjurer\'s robe','Emerald glass robe','First light robe']},
+ warlock:{weapon:['Stained book','Bound grimoire','Whispering tome','Webbed codex','Black codex','Drowned codex','Codex of the dead','Rimebound codex','Codex of sands','Codex of spores','Codex of ash','Codex of the deep','Codex of falling stars','Codex of bad fortunes','Codex of lost hours','Codex of first light'],head:['Moth-eaten hood','Black hood','Horned hood','Silk hood','Nightwing hood','Mire hood','Gravecaller\'s hood','Harpyfeather hood','Jackal hood','Rotwood hood','Dragonskull hood','Anglerlight hood','Eclipse hood','Fortune teller\'s hood','Coalsmoke hood','First light hood'],chest:['Ragged vestment','Dusk vestment','Bone vestment','Webbed vestment','Nightwing vestment','Mire vestment','Gravecaller\'s vestment','Harpyfeather vestment','Mummycloth vestment','Rotwood vestment','Ashen vestment','Krakenskin vestment','Eclipse vestment','Fortune teller\'s vestment','Coalsmoke vestment','First light vestment']},
+ thief:{weapon:['Chipped daggers','Iron daggers','Steel daggers','Fang daggers','Gemmed daggers','Mire daggers','Bone daggers','Icicle daggers','Stinger daggers','Thorn daggers','Obsidian daggers','Krakenbeak daggers','Lightning daggers','Knife-thrower\'s daggers','Clockhand daggers','First light daggers'],head:['Frayed mask','Cloth mask','Leather mask','Silk mask','Shadow mask','Toadskin mask','Skull mask','Wolfhide mask','Desert veil','Moonlit mask','Smoke mask','Inkblack mask','Cloud mask','Masquerade mask','Brass mask','First light mask'],chest:['Patched vest','Leather vest','Padded vest','Batskin vest','Lizardhide vest','Toadskin vest','Shroud vest','Wolfhide vest','Chitin vest','Shadowhide vest','Dragonhide vest','Eelskin vest','Stormsilk vest','Tumbler\'s vest','Lockbreaker\'s vest','First light vest']},
+ hunter:{weapon:['Old crossbow','Oak crossbow','Steel crossbow','Silkstring crossbow','Dripstone crossbow','Mirewood crossbow','Bonewood crossbow','Icehorn crossbow','Scorpiontail crossbow','Thornwood crossbow','Dragonbone crossbow','Anchorchain crossbow','Thunder crossbow','Firework crossbow','Steam crossbow','First light crossbow'],head:['Floppy hat','Felt hat','Trapper\'s hat','Batskin hat','Lizardhide hat','Toadskin hat','Mourner\'s hat','Wolfhide hat','Dune hat','Stag-horn hat','Emberfeather hat','Tidefarer\'s hat','Griffinplume hat','Beast tamer\'s hat','Goggled hat','First light hat'],chest:['Worn coat','Wool coat','Trapper\'s coat','Silk-lined coat','Lizardhide coat','Trollhide coat','Mourner\'s coat','Yetifur coat','Wormhide coat','Shadowhide coat','Dragonhide coat','Sharkhide coat','Griffinhide coat','Beast tamer\'s coat','Boilerhide coat','First light coat']},
+ cleric:{weapon:['Tarnished mace','Iron mace','Sunburst mace','Silver mace','Dripstone mace','Fensteel mace','Mace of last rites','Northlight mace','Sunfire mace','Moonbeam mace','Mace of the first flame','Pearl mace','Mace of the high sun','Lantern mace','Bell tower mace','First light mace'],head:['Plain circlet','Copper circlet','Sunburst circlet','Silver circlet','Crystal circlet','Mirelight circlet','Mourner\'s circlet','Northlight circlet','Sunfire circlet','Moonbeam circlet','Emberlight circlet','Pearl circlet','Phoenix circlet','Moonlit circlet','Golden gear circlet','First light circlet'],chest:['Plain vestment','Linen vestment','Sunburst vestment','Silk vestment','Crystal vestment','Mirelight vestment','Mourner\'s vestment','Northlight vestment','Sunfire vestment','Moonbeam vestment','Emberlight vestment','Tidelight vestment','Phoenix vestment','Moonlit vestment','Chimeglass vestment','First light vestment']},
+ bard:{weapon:['Cracked lute','Oak lute','Maple lute','Silkstring lute','Dripstone lute','Mirewood lute','Bonewood lute','Icehorn lute','Palace lute','Dryad lute','Dragonsong lute','Siren\'s lute','Skysong lute','Carnival lute','Music box lute','First light lute'],head:['Flat hat','Plumed hat','Velvet hat','Silk hat','Gemmed hat','Toadskin hat','Funeral hat','Stormfeather hat','Turbaned hat','Mushroom cap','Emberfeather hat','Seashell hat','Skyfeather hat','Showman\'s hat','Chiming hat','First light hat'],chest:['Patched doublet','Wool doublet','Velvet doublet','Silk doublet','Lizardhide doublet','Toadskin doublet','Funeral doublet','Yetifur doublet','Palace doublet','Leafweave doublet','Dragonsilk doublet','Pearl-button doublet','Starsilk doublet','Showman\'s doublet','Music box doublet','First light doublet']},
+ monk:{weapon:['Frayed wraps','Linen wraps','Studded wraps','Batskin wraps','Gemstone knuckles','Trollhide wraps','Bone knuckles','Glacier knuckles','Sunstone knuckles','Ironbark knuckles','Dragonclaw knuckles','Crabshell knuckles','Skybreaker knuckles','Strongman knuckles','Piston knuckles','First light knuckles'],head:['Frayed headband','Cotton headband','Studded headband','Silk headband','Gemmed headband','Toadskin headband','Mourner\'s headband','Wolfhide headband','Desert headband','Vine headband','Emberlight headband','Tidal headband','Zephyr headband','Acrobat\'s headband','Copper headband','First light headband'],chest:['Worn gi','Cotton gi','Padded gi','Silk gi','Lizardhide gi','Toadskin gi','Shroud gi','Snowdrift gi','Palace gi','Leafweave gi','Dragonsilk gi','Wavecrest gi','Zephyr gi','Acrobat\'s gi','Emerald gi','First light gi']},
+ any:{boots:['Worn boots','Sturdy boots','Trail boots','Batskin boots','Lizardhide boots','Toadskin boots','Gravewalker boots','Snowstep boots','Dunestrider boots','Mossfoot boots','Cinderwalker boots','Tidewalker boots','Cloudstep boots','Stiltwalker boots','Clockwork boots','First light boots'],charm:['Bent charm','Copper charm','Jade charm','Glowcap charm','Gemstone charm','Toadstone charm','Locket charm','Heart-ice charm','Scarab charm','Amber leaf charm','Dragon-eye charm','Black pearl charm','Phoenix charm','Golden ticket charm','Mainspring charm','First light charm']}};
 const SUFFIX=[['of the fox','crit',1],['of the ox','hp',4.5],['of the wasp','haste',.8],['of the badger','armor',2.2],['of the owl','regen',1.2]];
 const POTIONS={potion:{name:'Healing potion',cost:12,text:'Drunk on its own when you fall below 35% health. Heals 45%.'},might:{name:'Elixir of might',cost:60,text:'20% more damage for 10 minutes of hunting.'},wisdom:{name:'Elixir of wisdom',cost:60,text:'25% more experience for 10 minutes of hunting.'},clarity:{name:'Elixir of clarity',cost:60,text:'You gain {res} 40% faster for 10 minutes of hunting.'}};
 // saves made before a race was renamed keep working
 const OLD_RACE={['hob'+'bit']:'halfling'},renamed=g=>{if(g&&OLD_RACE[g.race])g.race=OLD_RACE[g.race];return g};
-// 0 is an empty slot, 1 to 13 are the gear tiers that names and looks follow
-const tierOf=l=>l<4?1:l<7?2:l<11?3:l<16?4:l<21?5:l<31?6:l<41?7:l<51?8:l<61?9:l<71?10:l<81?11:l<91?12:13;
+// 0 is an empty slot, 1 to 16 are the gear tiers that names and looks follow
+const tierOf=l=>l<4?1:l<7?2:l<11?3:l<16?4:l<21?5:l<31?6:l<41?7:l<51?8:l<61?9:l<71?10:l<81?11:l<91?12:l<101?13:l<111?14:l<121?15:16;
 // Gear sets: pieces from bosses, the tower and daily quests. Two or four worn together add the bonuses in m.
 const SETS={
  ember:{name:'Emberheart',col:'#ff9a5a',two:{dmg:.08},four:{dmg:.06,critdmg:.25},t2:'8% more damage',t4:'6% more damage and 25% stronger critical hits'},
@@ -256,7 +275,7 @@ const SETS={
  moon:{name:'Moonwell',col:'#c0a8ff',two:{regen:.12},four:{heal:.2,leech:.03},t2:'12% more {res}',t4:'20% stronger healing, and 3% of your damage heals you'},
  luck:{name:'Lucky clover',col:'#7fd6b4',two:{loot:.15},four:{sell:.15,xp:.1},t2:'15% more loot',t4:'15% better prices and 10% more experience'}};
 // ---------- crafting: every monster's parts make one kind of gear, and every region belongs to a gear set ----------
-const CRAFT={fields:['luck','charm'],caves:['stone','head'],fen:['moon','charm'],grave:['ember','head'],pass:['storm','charm'],sands:['luck','head'],gloam:['moon','head'],peak:['ember','charm'],city:['stone','charm'],sky:['storm','head']};
+const CRAFT={fields:['luck','charm'],caves:['stone','head'],fen:['moon','charm'],grave:['ember','head'],pass:['storm','charm'],sands:['luck','head'],gloam:['moon','head'],peak:['ember','charm'],city:['stone','charm'],sky:['storm','head'],fair:['moon','charm'],gears:['stone','head'],edge:['ember','charm']};
 // Village upgrades are shared by every hero.
 const VILLAGE={
  inn:{name:'Inn',max:8,text:n=>`Heroes hunt for up to ${8+n} hours while you are away`,icon:'town'},
@@ -294,17 +313,18 @@ const REBORN_POINTS=3,BLESS_MAX=5,BLESS={
  memory:{name:'Memory',text:n=>`Every new life starts at level ${1+n*5}`,mods:{}},heir:{name:'Inheritance',text:n=>`Your old gear comes back at level ${80-n*10}`,mods:{}}};
 const TALES=typeof STORIES!=='undefined'?STORIES:require('./story.js'),TALE_LVL=4;
 const TOWER_OPEN=30,TOWER_PACKS=3,STAR_MAX=10,MASTER=200;
-const ELITE_ODDS=.03,BAG_START=12,BAG_MAX=32,OFFLINE_CAP=8*3600,GEAR_TOP=100;
+const ELITE_ODDS=.03,BAG_START=12,BAG_MAX=32,OFFLINE_CAP=8*3600,GEAR_TOP=130;
 
 // What each achievement counts, how much is needed and what it pays. V is the village, shared by every hero.
 const sumOf=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
 const ACHIEVEMENTS=[
- {id:'r1',name:'Through the gate',text:'Be born again',n:1,get:V=>V.born,gold:1e6},{id:'r3',name:'Old soul',text:'Be born again 3 times with one hero',n:3,get:V=>V.born,gold:5e6},{id:'t1',name:'A good listener',text:'Finish a tale',n:1,get:V=>V.tales,gold:1000},{id:'t10',name:'Ten friends, one door',text:'Finish all ten tales with one hero',n:10,get:V=>V.tales,gold:2e6},{id:'t20',name:'Every ending',text:'Collect all 20 keepsakes with one hero',n:20,get:V=>V.tales,gold:1e7},
+ {id:'r1',name:'Through the gate',text:'Be born again',n:1,get:V=>V.born,gold:1e6},{id:'r3',name:'Old soul',text:'Be born again 3 times with one hero',n:3,get:V=>V.born,gold:5e6},{id:'t1',name:'A good listener',text:'Finish a tale',n:1,get:V=>V.tales,gold:1000},{id:'t10',name:'Ten friends, one door',text:'Finish ten tales with one hero',n:10,get:V=>V.tales,gold:2e6},{id:'t20',name:'Every ending',text:'Collect 20 keepsakes with one hero',n:20,get:V=>V.tales,gold:1e7},
+ {id:'l130',name:'As far as it goes',text:'Reach level 130',n:130,get:V=>V.lvl,gold:3e7},{id:'show',name:'The show is over',text:'Beat Mister Midnight',n:1,get:V=>V.boss.ringmaster||0,gold:6e6},{id:'hour',name:'Out of time',text:'Beat the thirteenth hour',n:1,get:V=>V.boss.clockwarden||0,gold:1.2e7},{id:'end',name:'After the end',text:'Beat The End',n:1,get:V=>V.boss.unmaker||0,gold:3e7},
  {id:'l100',name:'Beyond the clouds',text:'Reach level 100',n:100,get:V=>V.lvl,gold:3e6},{id:'g1',name:'Bigger they are',text:'Beat a weekly giant',n:1,get:V=>sumOf(V.giants),gold:2e3},{id:'g6',name:'Harder they fall',text:'Beat all six giants',n:6,get:V=>Object.keys(V.giants||{}).length,gold:1e6},{id:'p1',name:'It followed me home',text:'Hatch a pet',n:1,get:V=>sumOf(V.pets),gold:500},{id:'p12',name:'Full house',text:'Hatch every kind of pet',n:12,get:V=>Object.keys(V.pets||{}).length,gold:1e6},
  {id:'l10',name:'Finding your feet',text:'Reach level 10',n:10,get:V=>V.lvl,gold:300},{id:'l25',name:'Seasoned',text:'Reach level 25',n:25,get:V=>V.lvl,gold:3000},{id:'l50',name:'Renowned',text:'Reach level 50',n:50,get:V=>V.lvl,gold:4e4},{id:'l80',name:'Living legend',text:'Reach level 80',n:80,get:V=>V.lvl,gold:5e5},
  {id:'k100',name:'Pest control',text:'Beat 100 monsters',n:100,get:V=>sumOf(V.book),gold:150},{id:'k1k',name:'Monster hunter',text:'Beat 1,000 monsters',n:1000,get:V=>sumOf(V.book),gold:3000},{id:'k10k',name:'Scourge of the wilds',text:'Beat 10,000 monsters',n:10000,get:V=>sumOf(V.book),gold:3e5},
  {id:'b1',name:'Giant slayer',text:'Beat a boss',n:1,get:V=>sumOf(V.boss),gold:200},{id:'b25',name:'Boss hunter',text:'Beat 25 bosses',n:25,get:V=>sumOf(V.boss),gold:1e4},{id:'b100',name:'Nobody bosses you',text:'Beat 100 bosses',n:100,get:V=>sumOf(V.boss),gold:2e5},
- {id:'every',name:'One of each',text:'Beat every kind of monster',n:40,get:V=>GROUNDS.filter(g=>V.book[g.id]).length,gold:4e5},{id:'m5',name:'Expert',text:'Master 5 monsters',n:5,get:V=>GROUNDS.filter(g=>V.book[g.id]>=MASTER).length,gold:2e4},{id:'dragon',name:'Dragon slayer',text:'Beat the Ember Dragon',n:1,get:V=>V.boss.dragon||0,gold:1e6},{id:'phx',name:'Dusk to dawn',text:'Beat the Dawnbringer',n:1,get:V=>V.boss.phoenix||0,gold:3e6},
+ {id:'every',name:'One of each',text:'Beat every kind of monster',n:GROUNDS.length,get:V=>GROUNDS.filter(g=>V.book[g.id]).length,gold:4e5},{id:'m5',name:'Expert',text:'Master 5 monsters',n:5,get:V=>GROUNDS.filter(g=>V.book[g.id]>=MASTER).length,gold:2e4},{id:'dragon',name:'Dragon slayer',text:'Beat the Ember Dragon',n:1,get:V=>V.boss.dragon||0,gold:1e6},{id:'phx',name:'Dusk to dawn',text:'Beat the Dawnbringer',n:1,get:V=>V.boss.phoenix||0,gold:3e6},
  {id:'t10',name:'First landing',text:'Reach floor 10 of the endless tower',n:10,get:V=>V.tower,gold:1e4},{id:'t30',name:'Head for heights',text:'Reach floor 30 of the endless tower',n:30,get:V=>V.tower,gold:1e5},{id:'t60',name:'Above the clouds',text:'Reach floor 60 of the endless tower',n:60,get:V=>V.tower,gold:1e6},{id:'t100',name:'Top of the world',text:'Reach floor 100 of the endless tower',n:100,get:V=>V.tower,gold:1e7},
  {id:'set2',name:'Matching pair',text:'Wear 2 pieces of a gear set',n:2,get:V=>V.set,gold:1000},{id:'set4',name:'Dressed for it',text:'Wear 4 pieces of a gear set',n:4,get:V=>V.set,gold:5e4},{id:'mk1',name:'Made to measure',text:'Make a piece of gear from monster parts',n:1,get:V=>V.made||0,gold:500},{id:'mk25',name:'Master crafter',text:'Make 25 pieces of gear from monster parts',n:25,get:V=>V.made||0,gold:2e5},{id:'pt',name:'Better together',text:'Hunt with a party of three',n:3,get:V=>V.party||0,gold:2e4},{id:'sharp',name:'Sharp all over',text:'Wear 5 pieces sharpened to +5',n:5,get:V=>V.sharp,gold:2e4},
  {id:'d1',name:'Good day\'s work',text:'Finish all three daily quests',n:1,get:V=>V.days,gold:500},{id:'d7',name:'Reliable',text:'Finish all daily quests on 7 days',n:7,get:V=>V.days,gold:2e4},{id:'d30',name:'Pillar of the village',text:'Finish all daily quests on 30 days',n:30,get:V=>V.days,gold:5e5},
@@ -324,6 +344,7 @@ const Engine=(()=>{
  const need=l=>Math.round(60*Math.pow(l,2.45)*(l>=80?1+.12*(l-79):1));
  const alive=()=>F.foes.filter(f=>f.hp>0);
  const known=()=>cls().abil.filter(a=>a.lvl<=G.lvl);
+ const maxRank=(l=G.lvl)=>MAX_RANK+RANK_AT.filter(x=>l>=x).length;
  const rank=id=>G.ranks[id]||0;
  const path=()=>G.lvl>=PATH_LVL&&PATHS[G.cls].find(p=>p.id===G.path)||null;
  let party=[],allies=[],solo=false; // the other heroes hunting along: their saves, and how they fight right now
@@ -379,7 +400,7 @@ const Engine=(()=>{
   S.power=(c.pow+c.powl*l+eq('power'))*(1+m.dmg)*(1+m[c.school]);
   S.armorv=Math.round((c.armor+c.armorl*l+eq('armor'))*(1+m.armor));
   S.critv=.05+(c.crit||0)+m.crit+eq('crit')/100;
-  S.critm=1.7+m.critdmg;
+  S.critm=1.7+m.critdmg+Math.max(0,S.critv-1)*.4;S.critv=Math.min(1,S.critv); // critical chance past 100% turns into critical damage
   S.regen=m.regen+eq('regen')/100;
   S.hastev=1+m.haste+eq('haste')/100;
   G.hp=Math.min(G.hp,S.maxhp);return S;
@@ -401,6 +422,7 @@ const Engine=(()=>{
  function boot(){F={phase:G.place==='town'?'town':'seek',t:1,foes:[],minions:[],cds:{},buffs:{},atk:1,gcd:0,shield:0,tgt:null,streak:0,potcd:0,poison:null,burn:null,spores:[],beats:{},encore:[],over:'',held:0,careful:0,chain:0,fire:6,fresh:true,tally:null};derive();muster(true);if(!G.stock)restock()}
  function load(g){party=[];allies=[];G=renamed(g);
   for(const o of[G.pots,G.elix])o.clarity=o.clarity||0;
+  if(G.kills.turnip===undefined){const k=G.kills,at=id=>GROUNDS.findIndex(x=>x.id===id),to=[['boar',(k.rat||0)>=40],['bear',(k.boar||0)>=50],['bat',(k.bear||0)>=40]].filter(x=>x[1]||k[x[0]]>0).map(x=>at(x[0])).pop()||0;for(let i=1;i<=to;i++)k[GROUNDS[i-1].id]=Math.max(k[GROUNDS[i-1].id]||0,GROUNDS[i].need)}
   for(const x of GROUNDS)G.kills[x.id]=G.kills[x.id]||0; // heroes saved before an area existed
   for(const a of cls().abil)if(G.auto[a.id]===undefined)G.auto[a.id]=true;
   G.star=G.star||0;G.past=G.past||{};G.tower=G.tower||{best:0,at:0};G.pets=G.pets||{};G.path=G.path||'';G.party=G.party||[];G.keep=G.keep||[];G.pet=G.pet||'';lives(G);if(G.place==='giant')G.place='wild';if(G.place==='tower'&&!G.tower.at)G.place='wild';
@@ -465,13 +487,14 @@ const Engine=(()=>{
  // some monsters change as they weaken
  function turns(f){const gf=ground(f.kind);
   if(gf.dragon){const k=f.hp<f.max*.33?2:f.hp<f.max*.66?1:0;if(k>(f.ph||0)){f.ph=k;f.cyc=k===1?20:0;f.up=0;f.n=2;emit('phase',{f,n:k})}}
+  if(gf.rewind&&!f.back&&!f.small&&f.hp<f.max*gf.rewind){f.back=true;f.hp=f.max*.62;f.dots={};for(const a of known())F.cds[a.id]=Math.max(0,F.cds[a.id]||0)+3;emit('rewind',{f})}
   if(gf.mirage){const k=f.hp<f.max*.36?2:f.hp<f.max*.7?1:0;if(k>(f.mir||0)){f.mir=k;mirage(f)}}}
  // a djinn's false copies: they look the same, hit softly, and go up in smoke after two blows
  function mirage(f){
   const l=[f];for(let i=0;i<2;i++)l.push({...f,id:uid++,fake:true,pops:0,dmg:f.dmg*.2,dots:{},stun:0,slow:0,wind:0,t:rnd(.8,f.spd)});
   F.foes=l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map((x,i)=>{x[1].i=i;return x[1]});F.tgt=null;emit('mirage',{f,foes:F.foes});
  }
- function mend(a,show){if(F.curse>0)a*=.5;const b=G.hp;G.hp=Math.min(S.maxhp,G.hp+a);if(show&&G.hp-b>=1)emit('heal',{a:G.hp-b})}
+ function mend(a,show){if(F.curse>0)a*=.5;const b=G.hp;G.hp=Math.min(S.maxhp,G.hp+a);if(show&&G.hp-b>=1)emit('heal',{a:G.hp-b});const z=F.phase==='fight'&&F.foes.length?ground(F.foes[0].kind).feast:0,h=(G.hp-b)/S.maxhp;if(z&&h>0)for(const f of alive())if(f.stun<=0){const n=Math.min(f.max-f.hp,f.max*h*z);if(n>0){f.hp+=n;if(h>.03)emit('foeHeal',{f,a:n})}}}
  const flow=()=>1+S.regen+(G.elix.clarity>0?.4:0)+(buff('reel')?.2:0); // how fast rage, mana, essence and the rest come in
  const gain=n=>{G.res=Math.max(0,Math.min(100,G.res+n))};
  const tally=(k,n)=>{if(F.tally)F.tally[k]=(F.tally[k]||0)+n};
@@ -486,15 +509,17 @@ const Engine=(()=>{
   if(S.killheal)mend(S.killheal*S.maxhp);if(S.killres)gain(S.killres);
   if(rank('dressing'))for(const m of F.minions)m.hp=Math.min(m.max,m.hp+S.killheal*S.maxhp);
   if(S.killgold){const n=Math.max(1,Math.round(S.killgold*f.lvl*.35*rnd(.6,1.4)));G.gold+=n;tally('gold',n);emit('steal',{n,f})}
-  let x=(f.xp!==undefined?f.xp:g.xp*(1+.12*(f.lvl-g.lv[0])))*(f.elite?5:f.small?.2:1)*(1+S.xp)*(G.elix.wisdom>0?1.25:1);
-  {const b=x/(1+S.xp)/(G.elix.wisdom>0?1.25:1)*(f.px||1);allyXp(b,f.lvl)}x*=f.px||1;
+  let x=(f.xp!==undefined?f.xp:g.xp*(1+.12*(f.lvl-g.lv[0])))*(f.elite?5:f.small?.2:1)*(1+S.xp)*(G.elix.wisdom>0?1.25:1)*(G.shine>0?1.5:1);
+  {const b=x/(1+S.xp)/(G.elix.wisdom>0?1.25:1)/(G.shine>0?1.5:1)*(f.px||1);allyXp(b,f.lvl)}x*=f.px||1;
   const gap=G.lvl-f.lvl;if(gap>2)x*=Math.max(.15,1-.22*(gap-2));
   emit('kill',{f,x});
   const luck=1+S.loot;
+  if(g.hoard&&!f.small){const n=Math.max(1,Math.round(fights(f.elite?6:.7)*rnd(.6,1.4)));G.gold+=n;tally('gold',n);emit('purse',{f,n})}
+  if(f.purse){const n=f.purse*2;f.purse=0;G.gold+=n;tally('gold',n);emit('purse',{f,n})}
   if(f.loot){G.pots.potion+=f.loot;emit('returned',{f,n:f.loot});f.loot=0}
   if(g.spore)F.spores.push({t:.7,a:f.dmg*g.spore,f});
   if(!f.small&&!up)for(const[id,p]of g.drops)if(Math.random()<p*luck*(f.elite?2:1))mat(id);
-  if(f.elite){G.elites[f.kind]=(G.elites[f.kind]||0)+1;V.boss[f.kind]=(V.boss[f.kind]||0)+1;quest('boss');told('boss',f.kind);if(g.elite.item)mat(g.elite.item);found(gear(Math.min(GEAR_TOP,f.lvl+1),Math.max(up?2:1,rollRar(1)),0,up||Math.random()<.35));emit('elite',{f,g});if(G.lvl>=8&&Math.random()<.12)egg()}
+  const first=f.elite&&!G.elites[f.kind];if(f.elite){G.elites[f.kind]=(G.elites[f.kind]||0)+1;V.boss[f.kind]=(V.boss[f.kind]||0)+1;quest('boss');told('boss',f.kind);if(g.elite.item)mat(g.elite.item);found(first&&f.kind==='rat'&&!up?gear(5,2,'weapon'):gear(Math.min(GEAR_TOP,f.lvl+1),Math.max(up?2:1,rollRar(1)),0,up||Math.random()<.35));emit('elite',{f,g});if(first&&!up&&f.kind==='chicken'&&!sumOf(V.eggs)&&!sumOf(V.pets)){V.eggs[0]=1;emit('egg',{r:0,first:1})}if(G.lvl>=8&&Math.random()<.12)egg()}
   else if(!f.small&&Math.random()<(up?.12:g.gear)*luck)found(gear(Math.min(GEAR_TOP,f.lvl),rollRar(S.loot*.3)));
   const n=GROUNDS[GROUNDS.indexOf(g)+1];if(n&&!up&&!f.small&&G.kills[f.kind]===n.need)emit('unlock',{g:n});
   getXp(x);if(G.lvl!==F.pl){F.pl=G.lvl;if(allies.length)F.regroup=true}
@@ -524,6 +549,7 @@ const Engine=(()=>{
   if(g.wither){if(!(F.curse>0))emit('cursed');F.curse=g.wither}
   if(g.swipe&&G.pots.potion>0&&Math.random()<g.swipe){G.pots.potion--;f.loot=(f.loot||0)+1;emit('swipe',{f})}
   if(g.ink&&Math.random()<.3){if(!(F.inked>0))emit('inked');F.inked=g.ink}
+  if(g.pilfer&&G.gold>0){const n=Math.min(Math.floor(G.gold),Math.max(1,Math.round(f.lvl*g.pilfer*rnd(.6,1.4))));if(n>0){G.gold-=n;f.purse=(f.purse||0)+n;emit('pilfer',{f,n})}}
   if(g.sap){gain(-g.sap);emit('sap',{f,n:g.sap})}
   if(g.venom&&G.hp>0&&Math.random()<.35){F.poison={left:4,tick:1,a:a*.28,f};emit('poisoned')}if(G.cls==='warrior')gain(5*flow());
   if(G.hp<=0)down(f);return true;
@@ -534,8 +560,9 @@ const Engine=(()=>{
   if(buff('mercy')){F.buffs.mercy=0;G.hp=S.maxhp*.5;emit('mercy');return false}
   fall(f);return true;
  }
+ const purses=()=>{for(const x of F.foes)if(x.purse){G.gold+=x.purse;x.purse=0}}; // only a fox that gets away keeps the coins
  function fall(f){
-  for(const x of F.foes)if(x.loot){G.pots.potion+=x.loot;x.loot=0} // a knockout never costs potions
+  purses();for(const x of F.foes)if(x.loot){G.pots.potion+=x.loot;x.loot=0} // a knockout never costs potions
   G.hp=0;G.falls++;for(const a of allies)a.hp=Math.max(a.hp,a.max*.5);tally('falls',1);F.phase='dead';F.t=6;F.careful=25;F.poison=null;F.held=0;F.chill=null;F.curse=0;F.inked=0;F.burn=null;F.foes=[];F.minions=[];F.shield=0;F.buffs={};F.streak++;emit('fall',{f});
   if(G.place==='giant'){const f0=f&&f.giant?f:null,pc=f0?Math.round((1-f0.hp/f0.max)*100):0;G.giant.best=Math.max(G.giant.best,pc);G.place='wild';F.streak=0;emit('giantfall',{pc});return}
   if(G.place==='tower'){const n=G.tower.at;G.place='wild';G.tower.at=0;F.streak=0;F.floor=null;emit('towerfall',{n});return}
@@ -643,6 +670,7 @@ const Engine=(()=>{
    for(const f of list){for(let i=0;i<(a.hits||1);i++)hurtFoe(f,(a.mul+more)*k*(a.pet?1+S.minion:1)*(a.fresh&&f.hp>f.max*.8?a.fresh:1),o);if(f.hp>0){if(a.stun)f.stun=Math.max(f.stun,a.stun);if(a.slow)f.slow=a.slow}}
    if(a.splash)for(const f of alive())if(f!==t&&!(f.down>0))hurtFoe(f,(a.mul+more)*a.splash*k,o);if(buff('legend'))F.encore.push({t:.45,id,m:(a.mul+more)*k*(a.hits||1)*(.42+.03*rank('legend')),aoe:a.aoe})}
   if(a.link)F.chain=Math.min(CHAIN_MAX,F.chain+a.link);
+  if(F.phase==='fight'){const f=alive().find(f=>ground(f.kind).mirror&&f.stun<=0);if(f&&Math.random()<ground(f.kind).mirror){emit('mirror',{f});hurtMe(f,f.dmg*.7*rnd(.9,1.1))}}
   return true;
  }
 
@@ -650,10 +678,10 @@ const Engine=(()=>{
  const TOUGH={hp:.6,dmg:.3,xp:.18};
  function spawn(){
   if(G.place==='tower'){enterFloor();return}if(G.place==='giant'){enterGiant();return}
-  const g=ground(),elite=Math.random()<ELITE_ODDS&&G.kills[g.id]>=8,top=GROUNDS.indexOf(g)===0&&G.lvl===1&&G.kills.chicken<4?1:g.pack[1],n=elite?1:ri(g.pack[0],top),w=extra();F.foes=[];
+  const g=ground(),nxt=GROUNDS[GROUNDS.indexOf(g)+1],elite=Math.random()<ELITE_ODDS&&G.kills[g.id]>=8||!g.zone&&!G.elites[g.id]&&!F.streak&&G.kills[g.id]>=Math.round(nxt.need*.7),top=GROUNDS.indexOf(g)===0&&G.lvl===1&&G.kills.chicken<4?1:g.pack[1],n=elite?1:ri(g.pack[0],top),w=extra();F.foes=[];
   for(let i=0;i<n;i++){
    const l=elite?g.lv[1]:ri(g.lv[0],g.lv[1]),s=1+.13*(l-g.lv[0]),hp=g.hp*s*(elite?3.2:1)*rnd(.93,1.07)*(1+TOUGH.hp*w);
-   F.foes.push({id:uid++,kind:g.id,name:elite?g.elite.name:g.tag||g.mob,lvl:l,max:hp,hp,px:1+TOUGH.xp*w,dmg:g.dmg*s*(elite?1.45:1)*(1+TOUGH.dmg*w),spd:g.spd,arm:l*3,t:rnd(.8,g.spd),stun:0,slow:0,dots:{},elite,n:0,i});
+   F.foes.push({id:uid++,kind:g.id,name:elite?g.elite.name:g.tag||g.mob,lvl:l,max:hp,hp,px:1+TOUGH.xp*w,dmg:g.dmg*s*(elite?1.45:1)*(1+TOUGH.dmg*w),spd:g.spd,arm:l*3,t:rnd(.8,g.spd),stun:0,slow:0,dots:{},elite,n:0,i,hid:g.feign||0});
   }
   F.tgt=null;F.phase='fight';F.atk=.4;F.fresh=true;emit('spawn',{foes:F.foes,elite});
  }
@@ -665,7 +693,7 @@ const Engine=(()=>{
  const CURVE=GROUNDS.map((g,i)=>{const near=GROUNDS.slice(Math.max(0,i-1),i+2),avg=f=>Math.exp(near.reduce((s,x)=>s+Math.log(f(x)),0)/near.length);return{l:near.reduce((s,x)=>s+(x.lv[0]+x.lv[1])/2,0)/near.length,hp:avg(x=>x.hp*packOf(x)),dps:avg(x=>x.dmg*packOf(x)/x.spd),xp:avg(x=>x.xp*packOf(x)),gold:avg(goldOf)}});
  const GROW={hp:1.07,dps:1.045,xp:1,gold:1.05};
  function curve(l,k){let i=0;while(i<CURVE.length-2&&CURVE[i+1].l<l)i++;const a=CURVE[i],b=CURVE[i+1],t=Math.max(0,Math.min(1,(l-a.l)/(b.l-a.l)));return Math.exp(Math.log(a[k])*(1-t)+Math.log(b[k])*t)*Math.pow(GROW[k],Math.max(0,l-b.l))}
- const towerLevel=n=>27+n,POOL=GROUNDS.filter(g=>!g.dragon&&!g.reborn);
+ const towerLevel=n=>27+n,POOL=GROUNDS.filter(g=>!g.dragon&&!g.reborn&&!g.early&&!g.late);
  function setFloor(){const n=G.tower.at;F.floor=n%10?POOL[(n*13+Math.floor(n/10)*5)%POOL.length]:GUARDIANS[(n/10-1)%3];F.left=n%10?TOWER_PACKS:1;emit('floor',{n,g:F.floor})}
  function enterFloor(){
   if(!F.floor)setFloor();const g=F.floor,n=G.tower.at,l=towerLevel(n),boss=!!g.tower,cnt=boss?1:ri(g.pack[0],g.pack[1]),avg=boss?1:packOf(g),w=extra();F.foes=[];
@@ -686,7 +714,7 @@ const Engine=(()=>{
  const eggsOf=r=>Math.max(0,(V.eggs[r]||0)-(V.used[r]||0));
  function egg(low=0){const q=Math.random(),r=Math.max(low,q<.03?3:q<.14?2:q<.42?1:0);V.eggs[r]=(V.eggs[r]||0)+1;tally('eggs',1);emit('egg',{r});return r}
  // the egg in the nest: its kind, and how many monsters it still has to hear beaten
- function nest(){const n=Math.floor(V.nest/10);if(n<=V.hatched)return null;const r=V.nest%10,left=Math.max(0,EGGS[r].warm-(sumOf(V.book)-V.warm));return{r,left,of:EGGS[r].warm}}
+ function nest(){const n=Math.floor(V.nest/10);if(n<=V.hatched)return null;const r=V.nest%10,of=n===1?45:EGGS[r].warm,left=Math.max(0,of-(sumOf(V.book)-V.warm));return{r,left,of}}
  function warm(r){r=+r;if(nest()||!eggsOf(r))return false;V.used[r]=(V.used[r]||0)+1;V.nest=(V.hatched+1)*10+r;V.warm=sumOf(V.book);return true}
  function hatch(){const n=nest();if(!n||n.left)return null;const l=Object.keys(PETS).filter(k=>PETS[k].egg===n.r),fresh=l.filter(k=>!V.pets[k]),id=pick(fresh.length&&Math.random()<.6?fresh:l);V.hatched=Math.floor(V.nest/10);V.pets[id]=(V.pets[id]||0)+1;if(!G.pet)G.pet=id;derive();return id}
  function choosePet(id){G.pet=id&&V.pets[id]?id:'';derive()}
@@ -731,11 +759,11 @@ const Engine=(()=>{
   G.gear.weapon=gear(1,1,'weapon');remember();learn();boot();G.hp=S.maxhp;return true}
  function newJourney(){return canJourney()&&restart()}
  // ---------- through the Moss Gate ----------
- const canRebirth=()=>G.lvl>=LEVEL_CAP&&!!G.elites.phoenix;
+ const canRebirth=()=>G.lvl>=REBIRTH_LVL&&!!G.elites.phoenix,rebornPoints=()=>REBORN_POINTS+Math.max(0,Math.floor((G.lvl-REBIRTH_LVL)/10));
  function rebirth(race,c,name){
   if(!canRebirth()||!RACES[race]||!CLASSES[c])return false;const was=G.cls;G.vault=[...Object.values(G.gear).filter(Boolean),...(G.vault||[])];G.gear={};
   if(c!==was){G.vault=G.vault.map(it=>refit(it,was,c));G.auto={};for(const a of CLASSES[c].abil)G.auto[a.id]=true}
-  G.race=race;G.cls=c;if(name)G.name=name;G.born++;G.souls+=REBORN_POINTS;restart();G.res=c==='warrior'?0:100;return true}
+  G.race=race;G.cls=c;if(name)G.name=name;G.born++;G.souls+=rebornPoints();restart();G.res=c==='warrior'?0:100;return true}
  // the same piece in the new class's fashion: only its name changes
  function refit(it,a,b){const A=NOUN[a][it.slot],B=NOUN[b][it.slot];if(!A||!B)return it;let i=-1;A.forEach((n,j)=>{if(it.name.startsWith(n)&&(i<0||n.length>A[i].length))i=j});return i<0?it:{...it,name:B[i]+it.name.slice(A[i].length)}}
  // the blessing of Memory lifts a young hero at once
@@ -757,6 +785,28 @@ const Engine=(()=>{
  function openVault(){const l=G.vault;delete G.vault;for(const it of l){const w=G.gear[it.slot];if(!w||score(it)>score(w)){if(w)G.bag.push(w);G.gear[it.slot]=it}else G.bag.push(it)}derive();G.hp=S.maxhp;emit('vault',{n:l.length})}
  const awayCap=()=>OFFLINE_CAP+3600*(V.up.inn||0);
 
+ // ---------- surprises on the road ----------
+ const ROADS=['pig','chest','star','peddler'];
+ function roadside(dt){
+  const r=F.road;if(r){if(!r.hold&&(r.left-=dt)<=0){F.road=null;emit('roadgone',{k:r.k})}return}
+  G.roadT=(G.roadT===undefined?55:G.roadT)-dt;if(G.roadT>0||F.phase==='dead')return;
+  const n=G.roads=(G.roads||0)+1,q=Math.random();G.roadT=n<4?rnd(100,140):rnd(170,300);meet(n<5?ROADS[n-1]:q<.32?'pig':q<.62?'chest':q<.82?'star':'peddler')}
+ function meet(k){F.road={k,n:0,left:k==='pig'?14:k==='peddler'?60:30};if(k==='peddler')F.road.deals=deals();emit('road',{k});return F.road}
+ const weakest=()=>Object.keys(SLOTS).sort((a,b)=>score(G.gear[a])-score(G.gear[b]))[0],cash=n=>{const g=Math.max(2,Math.round(fights(n)));G.gold+=g;tally('gold',g);return g};
+ // what a tap on it does
+ function touchRoad(){const r=F.road;if(!r)return null;
+  if(r.k==='pig'){r.n++;const end=r.n>=5,g=cash(end?9:1.2);if(end)F.road=null;return{k:'pig',n:r.n,gold:g,end}}
+  if(r.k==='chest'){F.road=null;const q=Math.random(),one=G.roads<=4;if(!one&&q<.08)return{k:'chest',egg:egg(0),gold:cash(8)};if(one||q<.62){const it=gear(Math.max(2,Math.min(GEAR_TOP,G.lvl+1)),one?2:Math.max(1,rollRar(.5)),one?weakest():0);found(it);return{k:'chest',it,gold:cash(8)}}G.pots.potion+=2;return{k:'chest',pots:2,gold:cash(28)}}
+  if(r.k==='star'){F.road=null;G.shine=120;return{k:'star'}}
+  r.hold=1;return{k:'peddler',deals:r.deals}}
+ // the peddler: three offers, one of them yours
+ function deals(){const s=weakest(),it=gear(Math.max(2,Math.min(GEAR_TOP,G.lvl+1)),2,s),l=[{t:'gear',it,cost:Math.round(it.val*1.9)},{t:'pots',n:5,cost:Math.round(POTIONS.potion.cost*2)}],m=Object.keys(G.mats).map(k=>[k,Math.min(12,G.mats[k]-kept(k))]).filter(x=>x[1]>2&&!ITEMS[x[0]].rare).sort((a,b)=>b[1]*ITEMS[b[0]].val-a[1]*ITEMS[a[0]].val)[0];
+  l.push(G.lvl>5&&Math.random()<.2?{t:'egg',cost:Math.round(fights(90))}:m?{t:'part',k:m[0],n:m[1],pay:price(m[0])*m[1]*3}:{t:'dust',cost:Math.max(5,Math.round(fights(6)))});return l}
+ function deal(i){const r=F.road,d=r&&r.deals&&r.deals[i];if(!d)return null;if(d.t==='gear'&&G.bag.length>=G.bagMax)return null;if(d.cost&&!pay(d.cost))return null;
+  if(d.t==='gear')G.bag.push(d.it);else if(d.t==='pots')G.pots.potion+=d.n;else if(d.t==='egg')d.r=egg(1);else if(d.t==='dust')G.shine=180;else{const n=Math.min(d.n,G.mats[d.k]||0);if(!n)return null;G.mats[d.k]-=n;if(!G.mats[d.k])delete G.mats[d.k];G.gold+=d.pay;tally('gold',d.pay)}
+  F.road=null;return d}
+ const leaveRoad=()=>{if(F.road){F.road.hold=0;F.road.left=Math.min(F.road.left,6)}};
+
  // ---------- one step ----------
  function tick(dt){
   G.played+=dt;for(const a of allies)a.h.played=(a.h.played||0)+dt;
@@ -769,6 +819,7 @@ const Engine=(()=>{
   const c=G.cls;
   if(cls().regen)gain(cls().regen*flow()*dt);else if(c==='archer')gain(9*flow()*dt);else if(c==='mage')gain(5.5*flow()*dt);else if(c==='warlock')gain((4+(F.minions.some(m=>m.kind==='imp'&&!(m.away>0))?1.5:0))*flow()*dt);else if(F.phase!=='fight')gain(-2.5*dt);
   if(F.phase!=='fight'){F.over='';F.encore=[]}
+  if(G.shine>0)G.shine=Math.max(0,G.shine-dt);if(!muted&&G.place==='wild')roadside(dt);
   if(F.phase==='dead'){F.t-=dt;if(F.t<=0){G.hp=S.maxhp*.7;F.phase='seek';F.t=1;emit('rise')}return}
   if(F.spores.length){for(const q of F.spores)q.t-=dt;const go=F.spores.filter(q=>q.t<=0);F.spores=F.spores.filter(q=>q.t>0);for(const q of go){const a=q.a*(1-reduce(S.armorv,q.f.lvl));emit('spore',{a});scald(q.f,a);if(F.phase==='dead')return}}
   if(F.burn){const q=F.burn;q.left-=dt;q.tick-=dt;if(q.tick<=0){q.tick+=.5;emit('scorched',{a:q.a});scald(q.f,q.a);if(F.phase==='dead')return}if(q.left<=0)F.burn=null}
@@ -804,9 +855,12 @@ const Engine=(()=>{
   auto();if(F.phase!=='fight')return;
   for(const f of alive()){
    if(f.down>0){f.stun=0;f.down-=dt;if(f.down<=0){f.t=f.spd;emit('burst',{f});hurtMe(f,f.dmg*ground(f.kind).burrow*rnd(.9,1.1));if(F.phase!=='fight')return}continue}
-   if(f.stun>0){f.stun-=dt;if(f.wind>0){f.wind=0;f.t=f.spd;emit('interrupt',{f})}if(f.up>0){f.up=0;f.cyc=0;emit('grounded',{f})}if(f.shut>0){f.shut=0;f.cyc=0;emit('cracked',{f})}if(ground(f.kind).gore)f.n=0;if(ground(f.kind).tend)f.sing=0;continue}
+   if(f.stun>0){f.stun-=dt;if(f.wind>0){f.wind=0;f.t=f.spd;emit('interrupt',{f})}if(f.up>0){f.up=0;f.cyc=0;emit('grounded',{f})}if(ground(f.kind).unmake)f.cyc=0;if(f.shut>0){f.shut=0;f.cyc=0;emit('cracked',{f})}if(ground(f.kind).gore)f.n=0;if(ground(f.kind).tend)f.sing=0;continue}
    if(f.slow>0)f.slow-=dt;
    const g=ground(f.kind),gang=g.gang?1+g.gang*(alive().length-1):1,mad=g.enrage&&f.hp<f.max*.3;if(mad&&!f.mad){f.mad=true;emit('enrage',{f})}
+   if(g.flee&&!f.elite){f.run=(f.run||0)+dt;if(f.run>g.flee){f.hp=0;f.dead=true;emit('fled',{f,n:f.purse||0});f.purse=0;continue}}
+   if(g.call&&!f.small){f.cyc=(f.cyc===undefined?4:f.cyc)+dt;if(f.cyc>g.call&&alive().length<3){f.cyc=0;const p=ground('puppet'),kid={...f,id:uid++,kind:'puppet',name:'Dancing puppet',max:f.max*.1/(f.elite?1.8:1),hp:f.max*.1/(f.elite?1.8:1),dmg:f.dmg*.3,spd:p.spd,t:rnd(.8,p.spd),stun:0,slow:0,dots:{},elite:false,small:true,xp:p.xp,n:0,i:alive().length,cyc:0};F.foes.push(kid);emit('split',{f,kids:[kid],call:1})}}
+   if(g.unmake){f.cyc=(f.cyc===undefined?3:f.cyc)+dt;if(f.cyc>g.unmake){f.cyc=0;const had=F.shield>0||Object.values(F.buffs).some(v=>v>0);F.buffs={};F.shield=0;F.encore=[];emit('unmake',{f,had});hurtMe(f,f.dmg*.6);if(F.phase!=='fight')return}}
    if(g.fade){f.cyc=(f.cyc||rnd(0,2))+dt;if(f.faded>0)f.faded-=dt;if(f.cyc>7){f.cyc=0;f.faded=2;f.hid=1;emit('faded',{f})}}
    if(g.shell){f.cyc=(f.cyc===undefined?rnd(2,6):f.cyc)+dt;if(f.shut>0)f.shut-=dt;if(f.cyc>9){f.cyc=0;f.shut=g.shell;emit('shell',{f})}}
    if(g.burrow){f.cyc=(f.cyc===undefined?rnd(2,6):f.cyc)+dt;if(f.cyc>9.5){f.cyc=0;f.down=2.2;f.dots={};emit('burrow',{f});continue}}
@@ -817,11 +871,13 @@ const Engine=(()=>{
    if(g.guard){f.cyc=(f.cyc===undefined?9:f.cyc)+dt;if(f.cyc>10){f.cyc=0;f.guard=f.max*g.guard*Math.pow(.85,f.guards||0);f.guards=(f.guards||0)+1;emit('guard',{f})}}
    if(f.wind>0){f.wind-=dt*(f.slow>0?.7:1);if(f.wind<=0){f.t=f.spd;if(g.sing){emit('song',{f});F.held=Math.max(F.held,g.sing);continue}emit('slam',{f});const lands=hurtMe(f,f.dmg*g.slam*tired()*rnd(.9,1.1));if(F.phase!=='fight')return;if(lands&&g.knock){F.held=g.knock;emit('held',{f,flat:1})}}continue}
    if(g.regrow)f.hp=Math.min(f.max,f.hp+f.max*g.regrow*dt);
-   f.t-=dt*(f.slow>0?.55:1)*(mad?1.4:1)*(g.ramp?Math.min(1.9,1+g.ramp*f.n):1)*(g.rush?1+g.rush*(alive().length-1):1)*(g.dragon&&f.ph>1?1.3:1);
+   f.t-=dt*(f.slow>0?.55:1)*(mad?1.4:1)*(g.ramp?Math.min(1.9,1+g.ramp*f.n):1)*(g.wound?Math.max(.6,1.8-.16*(f.turns||0)):1)*(g.rush?1+g.rush*(alive().length-1):1)*(g.dragon&&f.ph>1?1.3:1);
    if(f.t<=0&&g.slam&&(!g.dragon||f.ph>1)&&f.n%3===2){f.n++;f.wind=2.3;emit('windup',{f});continue}
    if(f.t<=0&&g.sing&&f.n%4===3){f.n++;f.wind=2.3;emit('windup',{f,song:1});continue}
    if(f.t<=0&&g.gulp&&f.n%4===3){f.n++;f.t+=f.spd;const m=F.minions.find(x=>x.kind!=='imp'&&!(x.away>0))||F.minions.find(x=>!(x.away>0));if(m){m.away=4;m.hp=Math.max(1,m.hp-m.max*.15);emit('gulp',{f,m})}else{F.held=1.7;emit('held',{f})}continue}
-   if(f.t<=0){f.t+=f.spd;f.n++;const lurk=g.ambush&&f.hid&&!(f.faded>0),big=g.charge&&f.n%4===0||g.gore&&f.n%3===0||lurk;if(lurk)f.hid=0;emit('foeHit',{f,big});hurtMe(f,f.dmg*gang*tired()*(big?lurk?g.ambush:g.gore||2:1)*rnd(.88,1.12));if(F.phase!=='fight')return}
+   if(f.t<=0&&g.wound&&(f.turns=(f.turns||0)+1)>8){f.turns=0;f.t=2.4;emit('rewound',{f});continue}
+   if(f.t<=0&&g.juggle&&f.n%3===2){f.t+=f.spd;f.n++;for(let i=0;i<3;i++){emit('foeHit',{f,big:i===2,torch:i+1});hurtMe(f,f.dmg*tired()*g.juggle*rnd(.88,1.12));if(F.phase!=='fight')return}continue}
+   if(f.t<=0){f.t+=f.spd;f.n++;if(g.tangle&&f.n%4===3){const l=known().filter(a=>!(F.cds[a.id]>0)&&!a.summon);if(l.length){const a=pick(l);F.cds[a.id]=g.tangle;emit('tangle',{f,a})}}const lurk=g.ambush&&f.hid&&!(f.faded>0),big=g.charge&&f.n%4===0||g.gore&&f.n%3===0||lurk;if(lurk)f.hid=0;emit('foeHit',{f,big});hurtMe(f,f.dmg*gang*tired()*(big?lurk?g.ambush:g.gore||2:1)*rnd(.88,1.12));if(F.phase!=='fight')return}
   }
   if(G.autoPot&&G.hp<S.maxhp*.35)drink();
  }
@@ -838,7 +894,7 @@ const Engine=(()=>{
  const open=g=>{const i=GROUNDS.indexOf(g);return i===0||G.kills[GROUNDS[i-1].id]>=g.need};
  function go(place){
   if(place==='tower'){if(G.lvl<TOWER_OPEN)return false}else if(place==='giant'){if(G.lvl<GIANT_LVL||!G.giant)return false}else if(place!=='town'&&!open(ground(place)))return false;
-  F.foes=[];F.shield=0;F.buffs={};F.poison=null;F.held=0;F.chill=null;F.curse=0;F.inked=0;F.burn=null;F.floor=null;if(place!=='tower')G.tower.at=0;
+  purses();F.road=null;F.foes=[];F.shield=0;F.buffs={};F.poison=null;F.held=0;F.chill=null;F.curse=0;F.inked=0;F.burn=null;F.floor=null;if(place!=='tower')G.tower.at=0;
   if(place==='giant'){G.place='giant';G.hp=S.maxhp;for(const a of allies)a.hp=a.max;G.res=cls().school==='phys'&&G.cls==='warrior'?0:100;F.cds={};F.streak=0;F.phase='seek';F.t=1.8}
   else if(place==='tower'){if(G.hp<=0)G.hp=S.maxhp*.3;G.place='tower';G.tower.at=Math.floor(G.tower.best/10)*10+1;F.left=0;F.streak=0;F.phase='seek';F.t=1.6;setFloor()}
   else if(place==='town'){if(G.hp<=0)G.hp=1;G.place='town';F.phase='town';F.minions=[]}
@@ -872,14 +928,14 @@ const Engine=(()=>{
  };
  function equip(id){const i=G.bag.findIndex(x=>x.id===id);if(i<0)return;const it=G.bag[i],old=G.gear[it.slot];if(old)G.bag[i]=old;else G.bag.splice(i,1);G.gear[it.slot]=it;derive();return it}
  function equipBest(){let n=0;for(const s in SLOTS){const b=G.bag.filter(x=>x.slot===s).sort((a,b)=>score(b)-score(a))[0];if(b&&better(b)){equip(b.id);n++}}return n}
- function train(id){if(G.points<1||rank(id)>=MAX_RANK)return false;const a=abil(id);if(a&&a.lvl>G.lvl)return false;G.ranks[id]=rank(id)+1;G.points--;derive();return true}
+ function train(id){if(G.points<1||rank(id)>=maxRank())return false;const a=abil(id);if(a&&a.lvl>G.lvl)return false;G.ranks[id]=rank(id)+1;G.points--;derive();return true}
  // the first choice is free; changing it later costs gold
  const pathCost=()=>G.path?G.lvl*G.lvl*25:0;
  function setPath(id){if(G.lvl<PATH_LVL||G.path===id||!PATHS[G.cls].some(p=>p.id===id)||!pay(pathCost()))return false;G.path=id;derive();return true}
  // ---------- crafting ----------
  // each region's four monsters give boots, a charm or headgear, body armor and a weapon. Made at the hero's own level, so old regions stay useful.
  function recipe(g){
-  const zone=g.zone||'fields',C=CRAFT[zone];if(!C)return null;const i=GROUNDS.filter(x=>(x.zone||'fields')===zone).indexOf(g),slot=['boots',C[1],'chest','weapon'][i],lvl=Math.min(GEAR_TOP,Math.max(g.lv[1]+1,G.lvl)),k=(packOf(g)>2?1.5:packOf(g)>1?1.2:1)*(1+Math.max(0,lvl-g.lv[1]-1)/25);
+  const zone=g.zone||'fields',C=CRAFT[zone];if(!C)return null;const i=GROUNDS.filter(x=>(x.zone||'fields')===zone).indexOf(g),slot=g.make||['boots',C[1],'chest','weapon'][zone==='fields'?['chicken','rat','boar','bear'].indexOf(g.id):i],lvl=Math.min(GEAR_TOP,Math.max(g.lv[1]+1,G.lvl)),k=(packOf(g)>2?1.5:packOf(g)>1?1.2:1)*(1+Math.max(0,lvl-g.lv[1]-1)/25);
   return{g,slot,set:C[0],lvl,need:g.drops.map(([id],j)=>[id,Math.round([10,6,3][j]*k)]),trophy:g.elite.item,gold:Math.round((4+lvl*3.2)*6)}}
  const canCraft=(r,best)=>r.need.every(([id,n])=>(G.mats[id]||0)>=n)&&G.gold>=r.gold&&(!best||G.mats[r.trophy]>0)&&G.bag.length<G.bagMax;
  function craft(gid,best){
@@ -904,8 +960,8 @@ const Engine=(()=>{
   muted=false;const r=F.tally;if(G.tower.best>from)r.best=G.tower.best;F.tally=null;F.foes=[];if(F.phase==='fight'){F.phase='seek';F.t=1}
   if(G.restock<G.played)restock();return r;
  }
- return{canRebirth,rebirth,bless,vaultLvl,tale,takeJob,finishJob,endTale,talePay,token,giantGold:()=>Math.round(fights(150)),eggsOf,egg,nest,warm,hatch,choosePet,giantWeek,giantOf,setParty,partyRoom,extra,path,setPath,pathCost,recipe,canCraft,craft,kept,cdOf,get allies(){return allies},on:f=>subs.push(f),jump,create,load,tick,away,go,cast,usable,drink,equip,equipBest,train,forget,derive,restock,gear,open,need,score,better,price,stat,rank,rankMul,known,abil,target,alive,Shop,ground,
+ return{maxRank,rebornPoints,meet,touchRoad,deal,leaveRoad,canRebirth,rebirth,bless,vaultLvl,tale,takeJob,finishJob,endTale,talePay,token,giantGold:()=>Math.round(fights(150)),eggsOf,egg,nest,warm,hatch,choosePet,giantWeek,giantOf,setParty,partyRoom,extra,path,setPath,pathCost,recipe,canCraft,craft,kept,cdOf,get allies(){return allies},on:f=>subs.push(f),jump,create,load,tick,away,go,cast,usable,drink,equip,equipBest,train,forget,derive,restock,gear,open,need,score,better,price,stat,rank,rankMul,known,abil,target,alive,Shop,ground,
   get V(){return V},setVillage(v){V=joinV(joinV(blank(),V),v||{});if(G)derive();return V},joinVillage:joinV,awayCap,towerLevel,daily,claim,questText,questPay,newJourney,canJourney,mates,
   get G(){return G},get F(){return F},get S(){return S},buff,flow,reduce};
 })();
-if(typeof module!=='undefined')module.exports={BLESS,BLESS_MAX,REBORN_POINTS,TALES,TALE_LVL,GIANTS,GIANT_LVL,PETS,EGGS,PET_MAX,petMul,JOURNEY_LVL,PATHS,PATH_LVL,ALLY,CRAFT,LEVEL_CAP,Engine,GROUNDS,CLASSES,RACES,SLOTS,SETS,VILLAGE,ACHIEVEMENTS,GUARDIANS,VILLAGE_COST,TOWER_OPEN};
+if(typeof module!=='undefined')module.exports={REBIRTH_LVL,RANK_AT,BLESS,BLESS_MAX,REBORN_POINTS,TALES,TALE_LVL,GIANTS,GIANT_LVL,PETS,EGGS,PET_MAX,petMul,JOURNEY_LVL,PATHS,PATH_LVL,ALLY,CRAFT,LEVEL_CAP,Engine,GROUNDS,CLASSES,RACES,SLOTS,SETS,VILLAGE,ACHIEVEMENTS,GUARDIANS,VILLAGE_COST,TOWER_OPEN};
